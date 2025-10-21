@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中考英语核心高频词汇学习系统</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2ecc71;
+            --background-color: #f9f9f9;
+            --card-color: #ffffff;
+            --text-color: #333333;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --button-color: #3498db;
+            --button-hover-color: #2980b9;
+        }
+
+        .dark-mode {
+            --primary-color: #3498db;
+            --secondary-color: #2ecc71;
+            --background-color: #1a1a1a;
+            --card-color: #2d2d2d;
+            --text-color: #e0e0e0;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --button-color: #3498db;
+            --button-hover-color: #2980b9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--shadow-color);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 2rem;
+        }
+
+        .mode-toggle {
+            background-color: var(--button-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .mode-toggle:hover {
+            background-color: var(--button-hover-color);
+        }
+
+        .tab-container {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--shadow-color);
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        /* 单词卡片样式 */
+        .card-container {
+            perspective: 1000px;
+            width: 100%;
+            max-width: 500px;
+            height: 300px;
+            margin: 0 auto 30px;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+            box-shadow: 0 10px 20px var(--shadow-color);
+            border-radius: 15px;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            border-radius: 15px;
+            background-color: var(--card-color);
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            text-align: center;
+        }
+
+        .word {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .pronunciation {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .meaning {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .example {
+            font-style: italic;
+            font-size: 1.1rem;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .card-counter {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            background-color: var(--button-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--button-hover-color);
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        /* 测试题样式 */
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .quiz-card {
+            background-color: var(--card-color);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px var(--shadow-color);
+        }
+
+        .question {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option {
+            background-color: var(--background-color);
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .option:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+
+        .option.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(52, 152, 219, 0.2);
+        }
+
+        .check-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .check-btn:hover {
+            background-color: #27ae60;
+        }
+
+        .explanation {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(46, 204, 113, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .explanation h4 {
+            margin-bottom: 10px;
+            color: var(--secondary-color);
+        }
+
+        .quiz-result {
+            text-align: center;
+            padding: 30px;
+            background-color: var(--card-color);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px var(--shadow-color);
+            margin-top: 30px;
+        }
+
+        .score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 20px 0;
+        }
+
+        .suggestion {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .restart-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: background-color 0.3s;
+        }
+
+        .restart-btn:hover {
+            background-color: var(--button-hover-color);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .card-container {
+                height: 250px;
+            }
+            
+            .word {
+                font-size: 2rem;
+            }
+            
+            .meaning {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>中考英语核心高频词汇学习系统</h1>
+            <button class="mode-toggle" id="modeToggle">
+                <span>🌙</span> 夜间模式
+            </button>
+        </header>
+
+        <div class="tab-container">
+            <div class="tab active" data-tab="flashcards">单词卡片</div>
+            <div class="tab" data-tab="quiz">四选一测试</div>
+        </div>
+
+        <!-- 单词卡片部分 -->
+        <div class="content-section active" id="flashcards">
+            <div class="card-counter">
+                <span id="currentCard">1</span> / <span id="totalCards">33</span>
+            </div>
+            <div class="card-container">
+                <div class="card" id="wordCard">
+                    <div class="card-front">
+                        <div class="word" id="wordFront">value</div>
+                        <div class="pronunciation">/ˈvæljuː/</div>
+                        <p>点击卡片查看释义和例句</p>
+                    </div>
+                    <div class="card-back">
+                        <div class="meaning" id="wordMeaning">n.价值；面值 v.估价，评价</div>
+                        <div class="example" id="wordExample">We should value the time we spend with our family.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="button-container">
+                <button class="btn" id="prevBtn">上一个</button>
+                <button class="btn" id="nextBtn">下一个</button>
+                <button class="btn btn-secondary" id="randomBtn">随机单词</button>
+            </div>
+        </div>
+
+        <!-- 四选一测试部分 -->
+        <div class="content-section" id="quiz">
+            <div class="quiz-container" id="quizContainer">
+                <!-- 题目将通过JavaScript动态生成 -->
+            </div>
+            <div class="quiz-result hidden" id="quizResult">
+                <h2>测试完成!</h2>
+                <div class="score" id="finalScore">0/15</div>
+                <div class="suggestion" id="suggestion">
+                    <!-- 学习建议将通过JavaScript动态生成 -->
+                </div>
+                <button class="restart-btn" id="restartQuiz">重新测试</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 单词数据
+        const words = [
+            {
+                word: "value",
+                pronunciation: "/ˈvæljuː/",
+                meaning: "n.价值；面值 v.估价，评价",
+                example: "We should value the time we spend with our family."
+            },
+            {
+                word: "wear",
+                pronunciation: "/weə(r)/",
+                meaning: "v.穿着，戴着",
+                example: "She always wears a smile on her face."
+            },
+            {
+                word: "different",
+                pronunciation: "/ˈdɪfrənt/",
+                meaning: "adj.不同的，有区别的；各种的",
+                example: "People from different cultures have different customs."
+            },
+            {
+                word: "write",
+                pronunciation: "/raɪt/",
+                meaning: "v.书写；写作；写信",
+                example: "She likes to write stories in her free time."
+            },
+            {
+                word: "important",
+                pronunciation: "/ɪmˈpɔːtnt/",
+                meaning: "adj.重要的，有巨大价值的；有地位的",
+                example: "It is important to protect the environment for future generations."
+            },
+            {
+                word: "plant",
+                pronunciation: "/plɑːnt/",
+                meaning: "n.植物；v.种植；安放",
+                example: "We need to plant more trees to reduce air pollution."
+            },
+            {
+                word: "poem",
+                pronunciation: "/ˈpəʊɪm/",
+                meaning: "n.诗",
+                example: "He wrote a beautiful poem about his hometown."
+            },
+            {
+                word: "law",
+                pronunciation: "/lɔː/",
+                meaning: "n.法律；法学；法则",
+                example: "Everyone must obey the law to maintain social order."
+            },
+            {
+                word: "worry",
+                pronunciation: "/ˈwʌri/",
+                meaning: "v.担心；烦恼 n.担心；烦恼",
+                example: "Don't worry about the exam; you have prepared well."
+            },
+            {
+                word: "wait",
+                pronunciation: "/weɪt/",
+                meaning: "v.等待；推迟 n.等待",
+                example: "We had to wait for an hour before the bus arrived."
+            },
+            {
+                word: "international",
+                pronunciation: "/ˌɪntəˈnæʃnəl/",
+                meaning: "adj.国际的",
+                example: "The Olympic Games is an international sports event."
+            },
+            {
+                word: "follow",
+                pronunciation: "/ˈfɒləʊ/",
+                meaning: "v.跟随；继承；采用 n.跟随",
+                example: "Please follow the instructions carefully to complete the task."
+            },
+            {
+                word: "idea",
+                pronunciation: "/aɪˈdɪə/",
+                meaning: "n.主意；计划；意见",
+                example: "She came up with a brilliant idea to solve the problem."
+            },
+            {
+                word: "enjoy",
+                pronunciation: "/ɪnˈdʒɔɪ/",
+                meaning: "v.喜欢；享受；玩得痛快",
+                example: "I really enjoy reading books in my spare time."
+            },
+            {
+                word: "planet",
+                pronunciation: "/ˈplænɪt/",
+                meaning: "n.行星；地球",
+                example: "Earth is the only planet known to support life."
+            },
+            {
+                word: "subject",
+                pronunciation: "/ˈsʌbdʒɪkt/",
+                meaning: "n.学科；主题；主语",
+                example: "English is my favorite subject in school."
+            },
+            {
+                word: "side",
+                pronunciation: "/saɪd/",
+                meaning: "n.侧面；边缘；旁边；v.支持某人",
+                example: "He always sides with his friends in arguments."
+            },
+            {
+                word: "hear",
+                pronunciation: "/hɪə(r)/",
+                meaning: "v.听到；听说",
+                example: "I can hear the birds singing outside my window."
+            },
+            {
+                word: "hand",
+                pronunciation: "/hænd/",
+                meaning: "n.手；帮助；手工 v.递；分发；提交",
+                example: "Could you please hand me that book on the table?"
+            },
+            {
+                word: "meanwhile",
+                pronunciation: "/ˈmiːnwaɪl/",
+                meaning: "adv.与此同时",
+                example: "She was studying for her exam; meanwhile, her brother was playing video games."
+            },
+            {
+                word: "treat",
+                pronunciation: "/triːt/",
+                meaning: "v.对待；处理；治疗；款待",
+                example: "We should treat others with kindness and respect."
+            },
+            {
+                word: "busy",
+                pronunciation: "/ˈbɪzi/",
+                meaning: "adj.忙碌的；占线的",
+                example: "She is too busy to attend the meeting this afternoon."
+            },
+            {
+                word: "hope",
+                pronunciation: "/həʊp/",
+                meaning: "v.希望，期望 n.希望",
+                example: "I hope that you will succeed in your future endeavors."
+            },
+            {
+                word: "accord",
+                pronunciation: "/əˈkɔːd/",
+                meaning: "v.赋予；授予；符合；一致 n.协议；条约",
+                example: "The two countries reached an accord on trade policies."
+            },
+            {
+                word: "probably",
+                pronunciation: "/ˈprɒbəbli/",
+                meaning: "adv.很可能；大概",
+                example: "It will probably rain this afternoon, so take an umbrella."
+            },
+            {
+                word: "touch",
+                pronunciation: "/tʌtʃ/",
+                meaning: "v.触碰；感动；轻打 n.触摸",
+                example: "Please don't touch the paintings in the museum."
+            },
+            {
+                word: "spring",
+                pronunciation: "/sprɪŋ/",
+                meaning: "n.春天；弹簧；泉水",
+                example: "Flowers bloom everywhere in spring."
+            },
+            {
+                word: "collect",
+                pronunciation: "/kəˈlekt/",
+                meaning: "v.收集",
+                example: "He likes to collect stamps from different countries."
+            },
+            {
+                word: "health",
+                pronunciation: "/helθ/",
+                meaning: "n.健康；医疗",
+                example: "Regular exercise is important for maintaining good health."
+            },
+            {
+                word: "paint",
+                pronunciation: "/peɪnt/",
+                meaning: "v.绘画；上油漆；n.油漆；颜料",
+                example: "She decided to paint her room a light blue color."
+            },
+            {
+                word: "please",
+                pronunciation: "/pliːz/",
+                meaning: "adv.请 v.使满意，使愉快",
+                example: "Could you please pass me the salt?"
+            },
+            {
+                word: "volunteer",
+                pronunciation: "/ˌvɒlənˈtɪə(r)/",
+                meaning: "n.志愿者 v.自愿做",
+                example: "Many people volunteer at the local hospital on weekends."
+            },
+            {
+                word: "decide",
+                pronunciation: "/dɪˈsaɪd/",
+                meaning: "v.决定；判决；断定",
+                example: "We need to decide where to go for our summer vacation."
+            }
+        ];
+
+        // 测试题数据
+        const quizQuestions = [
+            {
+                question: "It is ________ to protect the environment for future generations.",
+                options: ["important", "value", "different", "write"],
+                correct: 0,
+                explanation: "正确答案是 important。句子意思是：为子孙后代保护环境是很重要的。这里需要一个形容词作表语，important 符合语境。句子结构：It is + adj. + to do sth."
+            },
+            {
+                question: "She always ________ a smile on her face, which makes her very approachable.",
+                options: ["wears", "plants", "writes", "follows"],
+                correct: 0,
+                explanation: "正确答案是 wears。句子意思是：她总是面带微笑，这使她非常平易近人。wear 在这里表示'带着，呈现'的意思，是固定搭配 wear a smile。"
+            },
+            {
+                question: "People from ________ cultures have ________ customs and traditions.",
+                options: ["different", "international", "busy", "wild"],
+                correct: 0,
+                explanation: "正确答案是 different。句子意思是：来自不同文化的人们有不同的习俗和传统。different 表示'不同的'，符合语境。句子使用了定语从句和并列结构。"
+            },
+            {
+                question: "She likes to ________ stories in her free time, and she hopes to become a famous author one day.",
+                options: ["write", "read", "paint", "collect"],
+                correct: 0,
+                explanation: "正确答案是 write。句子意思是：她喜欢在空闲时间写故事，并希望有一天能成为著名作家。write stories 是固定搭配，表示'写故事'。句子包含宾语从句和不定式作宾语。"
+            },
+            {
+                question: "We need to ________ more trees to reduce air pollution and combat climate change.",
+                options: ["plant", "value", "wait", "touch"],
+                correct: 0,
+                explanation: "正确答案是 plant。句子意思是：我们需要种植更多的树木来减少空气污染和应对气候变化。plant trees 是固定搭配，表示'植树'。句子使用了不定式作目的状语。"
+            },
+            {
+                question: "He wrote a beautiful ________ about his hometown, which was published in a local magazine.",
+                options: ["poem", "law", "idea", "planet"],
+                correct: 0,
+                explanation: "正确答案是 poem。句子意思是：他写了一首关于家乡的美丽诗歌，发表在当地杂志上。write a poem 是固定搭配，表示'写诗'。句子包含一个非限制性定语从句。"
+            },
+            {
+                question: "Everyone must obey the ________ to maintain social order and ensure justice.",
+                options: ["law", "side", "hand", "spring"],
+                correct: 0,
+                explanation: "正确答案是 law。句子意思是：每个人都必须遵守法律以维持社会秩序和确保正义。obey the law 是固定搭配，表示'遵守法律'。句子使用了不定式作目的状语。"
+            },
+            {
+                question: "Don't ________ about the exam; you have prepared well and will definitely do a good job.",
+                options: ["worry", "hope", "treat", "decide"],
+                correct: 0,
+                explanation: "正确答案是 worry。句子意思是：不要担心考试；你准备得很好，一定会考得很好。worry about 是固定搭配，表示'担心'。句子使用了并列句结构。"
+            },
+            {
+                question: "We had to ________ for an hour before the bus arrived, which made us late for the meeting.",
+                options: ["wait", "hear", "enjoy", "follow"],
+                correct: 0,
+                explanation: "正确答案是 wait。句子意思是：我们不得不等了一个小时公交车才来，这使我们开会迟到了。wait for 是固定搭配，表示'等待'。句子包含一个非限制性定语从句。"
+            },
+            {
+                question: "The Olympic Games is an ________ sports event that brings together athletes from all over the world.",
+                options: ["international", "important", "different", "busy"],
+                correct: 0,
+                explanation: "正确答案是 international。句子意思是：奥运会是一项国际体育赛事，汇集了来自世界各地的运动员。international 表示'国际的'，符合语境。句子包含一个定语从句。"
+            },
+            {
+                question: "Please ________ the instructions carefully to complete the task successfully.",
+                options: ["follow", "write", "wear", "plant"],
+                correct: 0,
+                explanation: "正确答案是 follow。句子意思是：请仔细遵循说明以成功完成任务。follow instructions 是固定搭配，表示'遵循说明'。句子使用了不定式作目的状语。"
+            },
+            {
+                question: "She came up with a brilliant ________ to solve the problem that had troubled us for weeks.",
+                options: ["idea", "poem", "law", "value"],
+                correct: 0,
+                explanation: "正确答案是 idea。句子意思是：她想出了一个绝妙的主意来解决困扰我们数周的问题。come up with an idea 是固定搭配，表示'想出主意'。句子包含一个定语从句。"
+            },
+            {
+                question: "I really ________ reading books in my spare time because it helps me relax and learn new things.",
+                options: ["enjoy", "hope", "worry", "wait"],
+                correct: 0,
+                explanation: "正确答案是 enjoy。句子意思是：我真的很喜欢在空闲时间读书，因为它帮助我放松和学习新事物。enjoy doing sth 是固定搭配，表示'喜欢做某事'。句子包含一个原因状语从句。"
+            },
+            {
+                question: "Earth is the only ________ known to support life, which makes it very special in the universe.",
+                options: ["planet", "side", "hand", "spring"],
+                correct: 0,
+                explanation: "正确答案是 planet。句子意思是：地球是已知唯一支持生命的行星，这使它在宇宙中非常特别。planet 表示'行星'，符合语境。句子包含一个非限制性定语从句。"
+            },
+            {
+                question: "English is my favorite ________ in school because I find it interesting and useful for communication.",
+                options: ["subject", "idea", "value", "poem"],
+                correct: 0,
+                explanation: "正确答案是 subject。句子意思是：英语是我在学校最喜欢的科目，因为我觉得它有趣且对交流有用。subject 表示'学科，科目'，符合语境。句子包含一个原因状语从句。"
+            }
+        ];
+
+        // 当前卡片索引
+        let currentCardIndex = 0;
+        // 用户选择的答案
+        let userAnswers = new Array(quizQuestions.length).fill(null);
+
+        // DOM元素
+        const wordCard = document.getElementById('wordCard');
+        const wordFront = document.getElementById('wordFront');
+        const wordMeaning = document.getElementById('wordMeaning');
+        const wordExample = document.getElementById('wordExample');
+        const currentCardSpan = document.getElementById('currentCard');
+        const totalCardsSpan = document.getElementById('totalCards');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const randomBtn = document.getElementById('randomBtn');
+        const modeToggle = document.getElementById('modeToggle');
+        const tabs = document.querySelectorAll('.tab');
+        const contentSections = document.querySelectorAll('.content-section');
+        const quizContainer = document.getElementById('quizContainer');
+        const quizResult = document.getElementById('quizResult');
+        const finalScore = document.getElementById('finalScore');
+        const suggestion = document.getElementById('suggestion');
+        const restartQuizBtn = document.getElementById('restartQuiz');
+
+        // 初始化
+        function init() {
+            // 设置总卡片数
+            totalCardsSpan.textContent = words.length;
+            
+            // 显示第一张卡片
+            showCard(currentCardIndex);
+            
+            // 生成测试题
+            generateQuiz();
+            
+            // 添加事件监听器
+            addEventListeners();
+        }
+
+        // 显示卡片
+        function showCard(index) {
+            const word = words[index];
+            wordFront.textContent = word.word;
+            wordMeaning.textContent = word.meaning;
+            wordExample.textContent = word.example;
+            currentCardSpan.textContent = index + 1;
+            
+            // 确保卡片正面朝上
+            wordCard.classList.remove('flipped');
+        }
+
+        // 添加事件监听器
+        function addEventListeners() {
+            // 卡片点击翻转
+            wordCard.addEventListener('click', () => {
+                wordCard.classList.toggle('flipped');
+            });
+            
+            // 上一个按钮
+            prevBtn.addEventListener('click', () => {
+                currentCardIndex = (currentCardIndex - 1 + words.length) % words.length;
+                showCard(currentCardIndex);
+            });
+            
+            // 下一个按钮
+            nextBtn.addEventListener('click', () => {
+                currentCardIndex = (currentCardIndex + 1) % words.length;
+                showCard(currentCardIndex);
+            });
+            
+            // 随机按钮
+            randomBtn.addEventListener('click', () => {
+                const randomIndex = Math.floor(Math.random() * words.length);
+                currentCardIndex = randomIndex;
+                showCard(currentCardIndex);
+            });
+            
+            // 夜间模式切换
+            modeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                const icon = modeToggle.querySelector('span');
+                if (document.body.classList.contains('dark-mode')) {
+                    icon.textContent = '☀️';
+                    modeToggle.innerHTML = '<span>☀️</span> 日间模式';
+                } else {
+                    icon.textContent = '🌙';
+                    modeToggle.innerHTML = '<span>🌙</span> 夜间模式';
+                }
+            });
+            
+            // 标签切换
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.getAttribute('data-tab');
+                    
+                    // 更新活动标签
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    // 显示对应内容
+                    contentSections.forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === tabName) {
+                            section.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // 重新测试按钮
+            restartQuizBtn.addEventListener('click', () => {
+                userAnswers.fill(null);
+                generateQuiz();
+                quizResult.classList.add('hidden');
+                document.querySelectorAll('.explanation').forEach(exp => {
+                    exp.style.display = 'none';
+                });
+                document.querySelectorAll('.option').forEach(option => {
+                    option.classList.remove('selected');
+                });
+            });
+        }
+
+        // 生成测试题
+        function generateQuiz() {
+            quizContainer.innerHTML = '';
+            
+            quizQuestions.forEach((question, index) => {
+                const quizCard = document.createElement('div');
+                quizCard.className = 'quiz-card';
+                
+                const questionElem = document.createElement('div');
+                questionElem.className = 'question';
+                questionElem.textContent = `${index + 1}. ${question.question}`;
+                quizCard.appendChild(questionElem);
+                
+                const optionsContainer = document.createElement('div');
+                optionsContainer.className = 'options';
+                
+                question.options.forEach((option, optionIndex) => {
+                    const optionElem = document.createElement('div');
+                    optionElem.className = 'option';
+                    optionElem.textContent = option;
+                    optionElem.dataset.index = optionIndex;
+                    
+                    optionElem.addEventListener('click', () => {
+                        // 移除其他选项的选中状态
+                        optionsContainer.querySelectorAll('.option').forEach(opt => {
+                            opt.classList.remove('selected');
+                        });
+                        
+                        // 选中当前选项
+                        optionElem.classList.add('selected');
+                        
+                        // 保存用户答案
+                        userAnswers[index] = optionIndex;
+                    });
+                    
+                    optionsContainer.appendChild(optionElem);
+                });
+                
+                quizCard.appendChild(optionsContainer);
+                
+                const checkBtn = document.createElement('button');
+                checkBtn.className = 'check-btn';
+                checkBtn.textContent = '查看答案';
+                checkBtn.addEventListener('click', () => {
+                    const explanation = quizCard.querySelector('.explanation');
+                    explanation.style.display = 'block';
+                });
+                quizCard.appendChild(checkBtn);
+                
+                const explanation = document.createElement('div');
+                explanation.className = 'explanation';
+                explanation.innerHTML = `
+                    <h4>解析</h4>
+                    <p>${question.explanation}</p>
+                `;
+                quizCard.appendChild(explanation);
+                
+                quizContainer.appendChild(quizCard);
+            });
+            
+            // 添加提交按钮
+            const submitBtn = document.createElement('button');
+            submitBtn.className = 'btn';
+            submitBtn.textContent = '提交答案';
+            submitBtn.style.display = 'block';
+            submitBtn.style.margin = '30px auto';
+            submitBtn.addEventListener('click', showQuizResult);
+            quizContainer.appendChild(submitBtn);
+        }
+
+        // 显示测试结果
+        function showQuizResult() {
+            // 计算得分
+            let score = 0;
+            quizQuestions.forEach((question, index) => {
+                if (userAnswers[index] === question.correct) {
+                    score++;
+                }
+            });
+            
+            // 显示得分
+            finalScore.textContent = `${score}/${quizQuestions.length}`;
+            
+            // 提供学习建议
+            let suggestionText = '';
+            if (score >= 13) {
+                suggestionText = '太棒了！你对这些单词掌握得很好。继续保持，可以尝试学习更高级的词汇和语法。';
+            } else if (score >= 10) {
+                suggestionText = '做得不错！你对大部分单词有较好的理解。建议复习错题，加强对不熟悉单词的记忆。';
+            } else if (score >= 7) {
+                suggestionText = '基本掌握了部分单词，但还需要更多练习。建议每天花15-20分钟复习这些单词和例句。';
+            } else {
+                suggestionText = '需要加强单词记忆。建议从基础单词开始，每天学习5-10个新单词，并结合例句理解用法。';
+            }
+            
+            suggestion.textContent = suggestionText;
+            
+            // 显示结果
+            quizResult.classList.remove('hidden');
+        }
+
+        // 初始化应用
+        init();
+    </script>
+</body>
+</html>
