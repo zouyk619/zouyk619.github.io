@@ -8,6 +8,7 @@
         :root {
             --primary-color: #3498db;
             --secondary-color: #2ecc71;
+            --accent-color: #e74c3c;
             --background-color: #f9f9f9;
             --card-color: #ffffff;
             --text-color: #333333;
@@ -19,6 +20,7 @@
         .dark-mode {
             --primary-color: #3498db;
             --secondary-color: #2ecc71;
+            --accent-color: #e74c3c;
             --background-color: #1a1a1a;
             --card-color: #2d2d2d;
             --text-color: #e0e0e0;
@@ -56,9 +58,31 @@
             border-bottom: 1px solid var(--shadow-color);
         }
 
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
         h1 {
             color: var(--primary-color);
             font-size: 2rem;
+        }
+
+        .streak-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: var(--card-color);
+            padding: 8px 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px var(--shadow-color);
+        }
+
+        .streak-count {
+            font-weight: bold;
+            color: var(--accent-color);
+            font-size: 1.2rem;
         }
 
         .mode-toggle {
@@ -76,6 +100,35 @@
 
         .mode-toggle:hover {
             background-color: var(--button-hover-color);
+        }
+
+        .day-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .day-btn {
+            background-color: var(--card-color);
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .day-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .day-btn.active {
+            background-color: var(--primary-color);
+            color: white;
         }
 
         .tab-container {
@@ -328,6 +381,22 @@
         }
 
         @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
             .options {
                 grid-template-columns: 1fr;
             }
@@ -343,21 +412,37 @@
             .meaning {
                 font-size: 1.3rem;
             }
+            
+            .day-selector {
+                overflow-x: auto;
+                justify-content: flex-start;
+                padding-bottom: 10px;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>中考英语核心高频词汇学习系统</h1>
+            <div class="header-content">
+                <h1>中考英语核心高频词汇学习系统</h1>
+                <div class="streak-info">
+                    <span>连续打卡天数:</span>
+                    <span class="streak-count" id="streakCount">0</span>
+                </div>
+            </div>
             <button class="mode-toggle" id="modeToggle">
                 <span>🌙</span> 夜间模式
             </button>
         </header>
 
+        <div class="day-selector" id="daySelector">
+            <!-- 日期选择按钮将通过JavaScript动态生成 -->
+        </div>
+
         <div class="tab-container">
             <div class="tab active" data-tab="flashcards">单词卡片</div>
-            <div class="tab" data-tab="quiz">四选一测试</div>
+            <div class="tab" data-tab="quiz">背诵测试</div>
         </div>
 
         <!-- 单词卡片部分 -->
@@ -402,528 +487,3022 @@
     </div>
 
     <script>
-        // 单词数据
-        const words = [
-            {
-                word: "value",
-                pronunciation: "/ˈvæljuː/",
-                meaning: "n.价值；面值 v.估价，评价",
-                example: "We should value the time we spend with our family."
-            },
-            {
-                word: "wear",
-                pronunciation: "/weə(r)/",
-                meaning: "v.穿着，戴着",
-                example: "She always wears a smile on her face."
-            },
-            {
-                word: "different",
-                pronunciation: "/ˈdɪfrənt/",
-                meaning: "adj.不同的，有区别的；各种的",
-                example: "People from different cultures have different customs."
-            },
-            {
-                word: "write",
-                pronunciation: "/raɪt/",
-                meaning: "v.书写；写作；写信",
-                example: "She likes to write stories in her free time."
-            },
-            {
-                word: "important",
-                pronunciation: "/ɪmˈpɔːtnt/",
-                meaning: "adj.重要的，有巨大价值的；有地位的",
-                example: "It is important to protect the environment for future generations."
-            },
-            {
-                word: "plant",
-                pronunciation: "/plɑːnt/",
-                meaning: "n.植物；v.种植；安放",
-                example: "We need to plant more trees to reduce air pollution."
-            },
-            {
-                word: "poem",
-                pronunciation: "/ˈpəʊɪm/",
-                meaning: "n.诗",
-                example: "He wrote a beautiful poem about his hometown."
-            },
-            {
-                word: "law",
-                pronunciation: "/lɔː/",
-                meaning: "n.法律；法学；法则",
-                example: "Everyone must obey the law to maintain social order."
-            },
-            {
-                word: "worry",
-                pronunciation: "/ˈwʌri/",
-                meaning: "v.担心；烦恼 n.担心；烦恼",
-                example: "Don't worry about the exam; you have prepared well."
-            },
-            {
-                word: "wait",
-                pronunciation: "/weɪt/",
-                meaning: "v.等待；推迟 n.等待",
-                example: "We had to wait for an hour before the bus arrived."
-            },
-            {
-                word: "international",
-                pronunciation: "/ˌɪntəˈnæʃnəl/",
-                meaning: "adj.国际的",
-                example: "The Olympic Games is an international sports event."
-            },
-            {
-                word: "follow",
-                pronunciation: "/ˈfɒləʊ/",
-                meaning: "v.跟随；继承；采用 n.跟随",
-                example: "Please follow the instructions carefully to complete the task."
-            },
-            {
-                word: "idea",
-                pronunciation: "/aɪˈdɪə/",
-                meaning: "n.主意；计划；意见",
-                example: "She came up with a brilliant idea to solve the problem."
-            },
-            {
-                word: "enjoy",
-                pronunciation: "/ɪnˈdʒɔɪ/",
-                meaning: "v.喜欢；享受；玩得痛快",
-                example: "I really enjoy reading books in my spare time."
-            },
-            {
-                word: "planet",
-                pronunciation: "/ˈplænɪt/",
-                meaning: "n.行星；地球",
-                example: "Earth is the only planet known to support life."
-            },
-            {
-                word: "subject",
-                pronunciation: "/ˈsʌbdʒɪkt/",
-                meaning: "n.学科；主题；主语",
-                example: "English is my favorite subject in school."
-            },
-            {
-                word: "side",
-                pronunciation: "/saɪd/",
-                meaning: "n.侧面；边缘；旁边；v.支持某人",
-                example: "He always sides with his friends in arguments."
-            },
-            {
-                word: "hear",
-                pronunciation: "/hɪə(r)/",
-                meaning: "v.听到；听说",
-                example: "I can hear the birds singing outside my window."
-            },
-            {
-                word: "hand",
-                pronunciation: "/hænd/",
-                meaning: "n.手；帮助；手工 v.递；分发；提交",
-                example: "Could you please hand me that book on the table?"
-            },
-            {
-                word: "meanwhile",
-                pronunciation: "/ˈmiːnwaɪl/",
-                meaning: "adv.与此同时",
-                example: "She was studying for her exam; meanwhile, her brother was playing video games."
-            },
-            {
-                word: "treat",
-                pronunciation: "/triːt/",
-                meaning: "v.对待；处理；治疗；款待",
-                example: "We should treat others with kindness and respect."
-            },
-            {
-                word: "busy",
-                pronunciation: "/ˈbɪzi/",
-                meaning: "adj.忙碌的；占线的",
-                example: "She is too busy to attend the meeting this afternoon."
-            },
-            {
-                word: "hope",
-                pronunciation: "/həʊp/",
-                meaning: "v.希望，期望 n.希望",
-                example: "I hope that you will succeed in your future endeavors."
-            },
-            {
-                word: "accord",
-                pronunciation: "/əˈkɔːd/",
-                meaning: "v.赋予；授予；符合；一致 n.协议；条约",
-                example: "The two countries reached an accord on trade policies."
-            },
-            {
-                word: "probably",
-                pronunciation: "/ˈprɒbəbli/",
-                meaning: "adv.很可能；大概",
-                example: "It will probably rain this afternoon, so take an umbrella."
-            },
-            {
-                word: "touch",
-                pronunciation: "/tʌtʃ/",
-                meaning: "v.触碰；感动；轻打 n.触摸",
-                example: "Please don't touch the paintings in the museum."
-            },
-            {
-                word: "spring",
-                pronunciation: "/sprɪŋ/",
-                meaning: "n.春天；弹簧；泉水",
-                example: "Flowers bloom everywhere in spring."
-            },
-            {
-                word: "collect",
-                pronunciation: "/kəˈlekt/",
-                meaning: "v.收集",
-                example: "He likes to collect stamps from different countries."
-            },
-            {
-                word: "health",
-                pronunciation: "/helθ/",
-                meaning: "n.健康；医疗",
-                example: "Regular exercise is important for maintaining good health."
-            },
-            {
-                word: "paint",
-                pronunciation: "/peɪnt/",
-                meaning: "v.绘画；上油漆；n.油漆；颜料",
-                example: "She decided to paint her room a light blue color."
-            },
-            {
-                word: "please",
-                pronunciation: "/pliːz/",
-                meaning: "adv.请 v.使满意，使愉快",
-                example: "Could you please pass me the salt?"
-            },
-            {
-                word: "volunteer",
-                pronunciation: "/ˌvɒlənˈtɪə(r)/",
-                meaning: "n.志愿者 v.自愿做",
-                example: "Many people volunteer at the local hospital on weekends."
-            },
-            {
-                word: "decide",
-                pronunciation: "/dɪˈsaɪd/",
-                meaning: "v.决定；判决；断定",
-                example: "We need to decide where to go for our summer vacation."
-            }
-        ];
+        // 单词数据 - 根据PDF文件内容整理
+        const wordsData = {
+            day1: [
+                {word: "value", meaning: "n.价值；面值 v.估价，评价", example: "We should value the time we spend with our family."},
+                {word: "wear", meaning: "v.穿着，戴着", example: "She always wears a smile on her face."},
+                {word: "different", meaning: "adj.不同的，有区别的；各种的", example: "People from different cultures have different customs."},
+                {word: "write", meaning: "v.书写；写作；写信", example: "She likes to write stories in her free time."},
+                {word: "important", meaning: "adj.重要的，有巨大价值的；有地位的", example: "It is important to protect the environment for future generations."},
+                {word: "plant", meaning: "n.植物；v.种植；安放", example: "We need to plant more trees to reduce air pollution."},
+                {word: "poem", meaning: "n.诗", example: "He wrote a beautiful poem about his hometown."},
+                {word: "law", meaning: "n.法律；法学；法则", example: "Everyone must obey the law to maintain social order."},
+                {word: "worry", meaning: "v.担心；烦恼 n.担心；烦恼", example: "Don't worry about the exam; you have prepared well."},
+                {word: "wait", meaning: "v.等待；推迟 n.等待", example: "We had to wait for an hour before the bus arrived."},
+                {word: "international", meaning: "adj.国际的", example: "The Olympic Games is an international sports event."},
+                {word: "follow", meaning: "v.跟随；继承；采用 n.跟随", example: "Please follow the instructions carefully to complete the task."},
+                {word: "idea", meaning: "n.主意；计划；意见", example: "She came up with a brilliant idea to solve the problem."},
+                {word: "enjoy", meaning: "v.喜欢；享受；玩得痛快", example: "I really enjoy reading books in my spare time."},
+                {word: "planet", meaning: "n.行星；地球", example: "Earth is the only planet known to support life."},
+                {word: "subject", meaning: "n.学科；主题；主语", example: "English is my favorite subject in school."},
+                {word: "side", meaning: "n.侧面；边缘；旁边；v.支持某人", example: "He always sides with his friends in arguments."},
+                {word: "hear", meaning: "v.听到；听说", example: "I can hear the birds singing outside my window."},
+                {word: "hand", meaning: "n.手；帮助；手工 v.递；分发；提交", example: "Could you please hand me that book on the table?"},
+                {word: "meanwhile", meaning: "adv.与此同时", example: "She was studying for her exam; meanwhile, her brother was playing video games."},
+                {word: "treat", meaning: "v.对待；处理；治疗；款待", example: "We should treat others with kindness and respect."},
+                {word: "busy", meaning: "adj.忙碌的；占线的", example: "She is too busy to attend the meeting this afternoon."},
+                {word: "hope", meaning: "v.希望，期望 n.希望", example: "I hope that you will succeed in your future endeavors."},
+                {word: "accord", meaning: "v.赋予；授予；符合；一致 n.协议；条约", example: "The two countries reached an accord on trade policies."},
+                {word: "probably", meaning: "adv.很可能；大概", example: "It will probably rain this afternoon, so take an umbrella."},
+                {word: "touch", meaning: "v.触碰；感动；轻打 n.触摸", example: "Please don't touch the paintings in the museum."},
+                {word: "spring", meaning: "n.春天；弹簧；泉水", example: "Flowers bloom everywhere in spring."},
+                {word: "collect", meaning: "v.收集", example: "He likes to collect stamps from different countries."},
+                {word: "health", meaning: "n.健康；医疗", example: "Regular exercise is important for maintaining good health."},
+                {word: "paint", meaning: "v.绘画；上油漆；n.油漆；颜料", example: "She decided to paint her room a light blue color."},
+                {word: "please", meaning: "adv.请 v.使满意，使愉快", example: "Could you please pass me the salt?"},
+                {word: "volunteer", meaning: "n.志愿者 v.自愿做", example: "Many people volunteer at the local hospital on weekends."},
+                {word: "decide", meaning: "v.决定；判决；断定", example: "We need to decide where to go for our summer vacation."}
+            ],
+            day2: [
+                {word: "build", meaning: "v.建造；逐渐加强；n.体型；身材", example: "They plan to build a new school in the community."},
+                {word: "throw", meaning: "v.投；扔", example: "Please throw the ball to me."},
+                {word: "stick", meaning: "v.粘贴；坚持；n.枝条；棍", example: "He used a stick to draw pictures in the sand."},
+                {word: "wild", meaning: "adj.野生的；荒凉的n.荒野", example: "We saw many wild animals in the forest."},
+                {word: "yet", meaning: "adv.还；已经conj.然而；但是", example: "I haven't finished my homework yet."},
+                {word: "museum", meaning: "n.博物馆；展览馆", example: "We visited the art museum last weekend."},
+                {word: "another", meaning: "adj.另一个的；再一个的", example: "Would you like another cup of tea?"},
+                {word: "during", meaning: "prep.在…期间", example: "During the summer vacation, we traveled to the beach."},
+                {word: "finish", meaning: "v.完成；结束；n.结尾；结局", example: "I need to finish my report by tomorrow."},
+                {word: "last", meaning: "adj.最后的v.持续adv.上一次；最后", example: "The movie lasted for two hours."},
+                {word: "speed", meaning: "n.速度v.加速", example: "The car was traveling at a high speed."},
+                {word: "enough", meaning: "adv.足够adj.充足的", example: "We have enough food for everyone."},
+                {word: "care", meaning: "v.关心；照顾；担心n.照顾；小心", example: "She takes good care of her younger brother."},
+                {word: "yard", meaning: "n.院子；码", example: "The children are playing in the yard."},
+                {word: "tie", meaning: "n.领带；绳子v.系；连接", example: "He wore a blue tie to the interview."},
+                {word: "waste", meaning: "n.浪费；废品v.浪费adj.废弃的", example: "Don't waste water when you brush your teeth."},
+                {word: "famous", meaning: "adj.著名的；出名的", example: "She is a famous singer in our country."},
+                {word: "suggest", meaning: "v.建议；提议；暗示", example: "I suggest we go to the park this afternoon."},
+                {word: "help", meaning: "n.v.帮助", example: "Can you help me with this math problem?"},
+                {word: "believe", meaning: "v.相信；认为；信任", example: "I believe that you can achieve your goals."},
+                {word: "power", meaning: "n.动力；力量；政权", example: "The wind provides power for the windmill."},
+                {word: "excite", meaning: "v.使兴奋；使激动", example: "The news excited everyone in the room."},
+                {word: "exam", meaning: "n.考试", example: "I have an important exam next week."},
+                {word: "spirit", meaning: "n.精神；心灵", example: "Team spirit is important for success."},
+                {word: "happen", meaning: "v.发生；碰巧", example: "What happened to you yesterday?"},
+                {word: "group", meaning: "n.组；团体；群", example: "We worked in groups to complete the project."},
+                {word: "legend", meaning: "n.传说；传奇", example: "The legend of King Arthur is famous worldwide."},
+                {word: "colour", meaning: "n.颜色；颜料v.染色", example: "What is your favourite colour?"},
+                {word: "survive", meaning: "v.幸存；存活", example: "Few plants can survive in the desert."},
+                {word: "require", meaning: "v.要求；需要；命令", example: "This job requires patience and skill."},
+                {word: "activity", meaning: "n.活动；活跃", example: "Outdoor activities are good for health."},
+                {word: "search", meaning: "n.v.搜寻；调查", example: "I searched everywhere for my keys."},
+                {word: "transport", meaning: "n.v.运输", example: "Public transport is convenient in big cities."}
+            ],
+            day3: [
+                {word: "choose", meaning: "v.选择；挑选", example: "You can choose any book you like."},
+                {word: "scare", meaning: "v.惊吓；害怕 n.恐慌；惊吓", example: "The loud noise scared the little girl."},
+                {word: "dream", meaning: "v.梦想；做梦 n.梦；梦想", example: "I dream of becoming a doctor one day."},
+                {word: "cause", meaning: "v.引起；n.原因", example: "What was the cause of the accident?"},
+                {word: "earth", meaning: "n.地球；泥土；陆地", example: "The Earth revolves around the Sun."},
+                {word: "example", meaning: "n.例子；榜样", example: "Please give me an example of what you mean."},
+                {word: "danger", meaning: "n.危险；危险物；威胁", example: "Swimming here is full of danger."},
+                {word: "produce", meaning: "v.生产；创作；引起 n.产品", example: "This factory produces electronic devices."},
+                {word: "afraid", meaning: "adj.害怕的；恐惧的；抱歉的", example: "I'm afraid of heights."},
+                {word: "information", meaning: "n.信息；通知；情报；资料", example: "We need more information about this topic."},
+                {word: "prove", meaning: "v.证明；检验", example: "Can you prove that you're right?"},
+                {word: "wealthy", meaning: "adj.富有的；n.富人", example: "He comes from a wealthy family."},
+                {word: "course", meaning: "n.课程；过程", example: "I'm taking a computer course this semester."},
+                {word: "birth", meaning: "n.出生；分娩；诞生", example: "The birth of her baby was a happy moment."},
+                {word: "close", meaning: "adj.亲密的；亲近的 v.关闭", example: "Please close the door when you leave."},
+                {word: "national", meaning: "adj.国家的；民族的；n.国民", example: "The national flag represents our country."},
+                {word: "percent", meaning: "n.百分比；百分率 adj.百分之……的", example: "Fifty percent of the students passed the exam."},
+                {word: "act", meaning: "n.行动；一幕 v.行动；表演", example: "We need to act quickly to solve this problem."},
+                {word: "monitor", meaning: "n.班长 v.监视；监督", example: "The teacher asked him to monitor the class."},
+                {word: "level", meaning: "n.等级；水平 adj.水平的；平静的", example: "Her English level is quite high."},
+                {word: "resume", meaning: "n.简历；履历 v.重新开始，继续", example: "Please send your resume to the company."},
+                {word: "experience", meaning: "n.经验；经历 v.经历；经验", example: "She has a lot of experience in teaching."},
+                {word: "otherwise", meaning: "adv.否则；除此以外", example: "Hurry up, otherwise we'll be late."},
+                {word: "tolerance", meaning: "n.容忍；宽容", example: "We should show tolerance towards different opinions."},
+                {word: "bring", meaning: "v.带来；引起；促使", example: "Please bring your textbook to class tomorrow."},
+                {word: "project", meaning: "n.计划；工程；项目", example: "We're working on a science project."},
+                {word: "website", meaning: "n.网站", example: "I found this information on their website."},
+                {word: "exercise", meaning: "n.练习；运动 v.锻炼", example: "Regular exercise is good for your health."},
+                {word: "necessary", meaning: "adj.必要的；必然的 n.必需品", example: "It's necessary to wear a seatbelt in the car."},
+                {word: "advice", meaning: "n.劝告；忠告；建议", example: "Can you give me some advice on this matter?"},
+                {word: "heart", meaning: "n.心脏；心；胸怀", example: "She has a kind heart."},
+                {word: "company", meaning: "n.公司 v.陪伴", example: "He works for a large company."},
+                {word: "grow", meaning: "v.种植；增加；生长", example: "Plants need sunlight to grow."}
+            ],
+            day4: [
+                {word: "between", meaning: "prep.在……之间", example: "The book is between the two boxes."},
+                {word: "set", meaning: "v.放置，安置 n.一套；一副", example: "She set the table for dinner."},
+                {word: "study", meaning: "v.研究；学习 n.书房；研究；学习", example: "I need to study for my exam tomorrow."},
+                {word: "position", meaning: "n.位置；地位 v.放置", example: "What is your position in the company?"},
+                {word: "able", meaning: "adj.能做到……的；可以……的", example: "I am able to finish the work on time."},
+                {word: "interview", meaning: "v.采访；面试 n.会见；面试；采访", example: "She has a job interview next week."},
+                {word: "angry", meaning: "adj.生气的；愤怒的", example: "He was angry when he heard the news."},
+                {word: "develop", meaning: "v.发展；养成；开发；冲洗（胶片）", example: "The company plans to develop new products."},
+                {word: "farm", meaning: "n.农场；农田；耕种", example: "My grandparents live on a farm."},
+                {word: "gift", meaning: "n.礼物；天赋", example: "She has a gift for playing the piano."},
+                {word: "mouse", meaning: "n.老鼠；鼠标", example: "The cat chased the mouse."},
+                {word: "allow", meaning: "v.允许；准许", example: "My parents allow me to go out with friends."},
+                {word: "remind", meaning: "v.使想起，使记起；提醒", example: "Please remind me to call my mother."},
+                {word: "joke", meaning: "n.笑话；玩笑 v.开玩笑", example: "He told a funny joke at the party."},
+                {word: "environment", meaning: "n.环境；外界", example: "We should protect our environment."},
+                {word: "serve", meaning: "v.服务；招待", example: "The waiter served us dinner."},
+                {word: "through", meaning: "prep.穿过", example: "We walked through the forest."},
+                {word: "weather", meaning: "n.天气；气象", example: "The weather is nice today."},
+                {word: "mean", meaning: "v.意思是；打算 adj.吝啬的", example: "What does this word mean?"},
+                {word: "symbol", meaning: "n.象征；符号；标志", example: "The dove is a symbol of peace."},
+                {word: "forest", meaning: "n.森林；丛林", example: "We went for a walk in the forest."},
+                {word: "teenage", meaning: "adj.青少年的；十几岁的", example: "She has two teenage daughters."},
+                {word: "head", meaning: "n.头部；领袖 adj.首要的；v.前进", example: "He is the head of the department."},
+                {word: "tower", meaning: "n.塔；高楼 v.高耸；屹立；超越", example: "The Eiffel Tower is in Paris."},
+                {word: "though", meaning: "conj.虽然；尽管；然而；不过", example: "Though it was raining, we went for a walk."},
+                {word: "create", meaning: "v.创造；创作；产生", example: "The artist created a beautiful painting."},
+                {word: "complete", meaning: "adj.完整的 v.完成", example: "Please complete the form and return it."},
+                {word: "knock", meaning: "v.敲击；互撞 n.敲门声；敲击声", example: "Someone is knocking at the door."},
+                {word: "population", meaning: "n.人口；居民", example: "What is the population of this city?"},
+                {word: "educate", meaning: "v.教育；训练；培养", example: "Parents should educate their children."},
+                {word: "heavy", meaning: "adj.沉重的；巨大的", example: "The box is too heavy to carry."},
+                {word: "college", meaning: "n.学院；大学", example: "She is studying at a medical college."},
+                {word: "obey", meaning: "v.服从；遵守", example: "Children should obey their parents."}
+            ],
+            day5: [
+                {word: "recent", meaning: "adj.近来的；新近的", example: "In recent years, technology has developed rapidly."},
+                {word: "trade", meaning: "n.贸易；行业；v.做生意", example: "International trade is important for the economy."},
+                {word: "goal", meaning: "n.目标；进球得分", example: "My goal is to become a doctor."},
+                {word: "include", meaning: "v.包含，包括", example: "The price includes breakfast."},
+                {word: "show", meaning: "v.表明；演示n.演出；展览会", example: "Can you show me how to use this app?"},
+                {word: "spare", meaning: "adj.闲置的；备用的", example: "Do you have any spare time this weekend?"},
+                {word: "dining", meaning: "n.吃饭，进餐；宴会", example: "The hotel has a dining room for guests."},
+                {word: "festival", meaning: "n.节日", example: "The Spring Festival is the most important holiday in China."},
+                {word: "operate", meaning: "v.运转；动手术", example: "The doctor will operate on the patient tomorrow."},
+                {word: "review", meaning: "v.复习；复查n.评述；复习", example: "I need to review for the test."},
+                {word: "area", meaning: "n.地区；面积", example: "This area is known for its beautiful scenery."},
+                {word: "desert", meaning: "n.沙漠v.抛弃", example: "The Sahara is the largest desert in the world."},
+                {word: "smart", meaning: "adj.聪明的；整洁而漂亮的", example: "She is a smart student who always gets good grades."},
+                {word: "smoke", meaning: "n.烟v.吸（烟）；冒烟", example: "Smoking is bad for your health."},
+                {word: "hurt", meaning: "v.受伤n.心灵创伤", example: "Be careful not to hurt yourself."},
+                {word: "agree", meaning: "v.同意", example: "I agree with your opinion."},
+                {word: "prefer", meaning: "v.喜欢···多于·", example: "I prefer tea to coffee."},
+                {word: "natural", meaning: "adj.自然的；合理的", example: "It's natural to feel nervous before an exam."},
+                {word: "upset", meaning: "v.使烦恼；打乱adj.难过的；失望的", example: "She was upset when she heard the bad news."},
+                {word: "program", meaning: "n.计划；节目；程序v.计划", example: "There is an interesting program on TV tonight."},
+                {word: "toilet", meaning: "n.厕所", example: "Where is the toilet, please?"},
+                {word: "warn", meaning: "v.提醒注意；警告", example: "The sign warns people not to swim here."},
+                {word: "invite", meaning: "v.邀请；请求", example: "I would like to invite you to my birthday party."},
+                {word: "join", meaning: "v.参加；连接", example: "Would you like to join us for dinner?"},
+                {word: "member", meaning: "n.成员；会员", example: "She is a member of the school basketball team."},
+                {word: "progress", meaning: "n.进步；前进", example: "He has made great progress in English."},
+                {word: "society", meaning: "n.社会；社团", example: "We live in a modern society."},
+                {word: "purpose", meaning: "n.目的；用途", example: "What is the purpose of your visit?"},
+                {word: "safety", meaning: "n.安全；安全性", example: "Safety is the most important thing."},
+                {word: "sight", meaning: "n.视力；景象", example: "The sunset was a beautiful sight."},
+                {word: "trouble", meaning: "n.麻烦；烦恼v.麻烦", example: "I'm having trouble with my computer."},
+                {word: "wonder", meaning: "v.想知道；感到惊讶n.奇迹", example: "I wonder what time it is."},
+                {word: "young", meaning: "adj.年轻的；幼小的", example: "She looks young for her age."}
+            ],
+           day6: [
+    {word: "chance", meaning: "n.机会；碰巧", example: "I hope I'll have a chance to visit Beijing one day."},
+    {word: "club", meaning: "n.俱乐部", example: "She joined the school basketball club last month."},
+    {word: "competition", meaning: "n.竞争；比赛", example: "The singing competition which was held last week was a great success."},
+    {word: "stress", meaning: "n.压力；重音 v.强调", example: "Too much stress can be harmful to your health."},
+    {word: "dragon", meaning: "n.龙", example: "The dragon is a symbol of power in Chinese culture."},
+    {word: "encourage", meaning: "v.鼓励；支持", example: "My teacher always encourages me to study harder."},
+    {word: "shake", meaning: "v.摇动；握手；n.摇动；颤抖", example: "You should shake hands when you meet someone for the first time."},
+    {word: "supply", meaning: "n.供应量；补给 v.供应；供给", example: "Food and water were supplied to the people in need."},
+    {word: "accident", meaning: "n.事故；意外", example: "The accident that happened yesterday was reported on TV."},
+    {word: "communicate", meaning: "v.交流；传达", example: "We can communicate with people from other countries by using the Internet."},
+    {word: "culture", meaning: "n.文化；文明", example: "Chinese culture is known for its long history."},
+    {word: "either", meaning: "pron.（两者中的）任何一个 adv.（否）也", example: "You can choose either book that you like."},
+    {word: "space", meaning: "n.空间；太空；空隙", example: "There is not enough space for a big table in this room."},
+    {word: "temple", meaning: "n.庙宇，寺院", example: "Many tourists visit the ancient temple every year."},
+    {word: "bored", meaning: "adj.厌倦的；烦闷的", example: "I felt bored because the movie was not interesting at all."},
+    {word: "grade", meaning: "n.年级；级别；成绩等级", example: "She got a good grade in the English exam."},
+    {word: "public", meaning: "adj.公开的；大众的 n.百姓", example: "Smoking is not allowed in public places."},
+    {word: "common", meaning: "adj.常见的；普通的", example: "It is common for students to have a lot of homework."},
+    {word: "knife", meaning: "n.刀", example: "Be careful with the knife, or you might cut yourself."},
+    {word: "leave", meaning: "v.离开；遗忘；留下 n.假期", example: "Don't leave your bag on the bus."},
+    {word: "person", meaning: "n.个人；人员", example: "He is the person who helped me find my lost dog."},
+    {word: "translate", meaning: "v.翻译；转变", example: "Can you translate this sentence into Chinese for me?"},
+    {word: "count", meaning: "v.数数；视为 n.计数；总数", example: "The little boy can count from one to one hundred."},
+    {word: "pay", meaning: "v.付费；付代价", example: "You have to pay for the book if you want to keep it."},
+    {word: "climb", meaning: "v.攀登；上升 n.攀登", example: "It took them three hours to climb to the top of the mountain."},
+    {word: "control", meaning: "v.指挥；控制 n.管理权；控制权", example: "It's important to learn how to control your feelings."},
+    {word: "line", meaning: "n.线；排 v.沿……排成行", example: "Please stand in a straight line."},
+    {word: "scene", meaning: "n.现场；场面；景色", example: "The beautiful scene of the lake was painted by the artist."},
+    {word: "sport", meaning: "n.体育运动", example: "Basketball is a popular sport that is played all over the world."},
+    {word: "truth", meaning: "n.真相；真理", example: "You should always tell the truth, no matter what happens."},
+    {word: "honest", meaning: "adj.诚实的；老实的；真诚的", example: "An honest person is always trusted by others."},
+    {word: "expensive", meaning: "adj.昂贵的", example: "The phone is too expensive for me to buy."},
+    {word: "hardly", meaning: "adv.几乎不；几乎没有", example: "I can hardly believe that he finished the work so quickly."}
+            ],
+            day7: [
+    {word: "neighbourhood", meaning: "n.居民区；街区", example: "There is a new supermarket in our neighbourhood."},
+    {word: "print", meaning: "v.打印 n.印刷；印记", example: "Please print your name clearly on the paper."},
+    {word: "theatre", meaning: "n.剧场；电影院", example: "We went to the theatre to watch a play last weekend."},
+    {word: "conditional", meaning: "adj.有条件的", example: "His agreement to help was conditional on our support."},
+    {word: "deal", meaning: "v.处理 n.大量；协议", example: "It is important to know how to deal with problems when you meet them."},
+    {word: "nervous", meaning: "adj.神经质的；紧张的；焦虑的", example: "She felt nervous before she gave a speech in front of the class."},
+    {word: "purpose", meaning: "n.目的", example: "The purpose of the meeting is to discuss the new plan."},
+    {word: "shape", meaning: "n.形状；外形 v.使成为……形状", example: "The children shaped the clay into different animals."},
+    {word: "arm", meaning: "n.手臂；袖子 v.武装", example: "He broke his arm when he fell off the bike."},
+    {word: "attention", meaning: "n.注意；兴趣", example: "Pay attention to the teacher when she is speaking."},
+    {word: "break", meaning: "v.弄坏；违犯；打断 n.休息", example: "Be careful not to break the window when you play football outside."},
+    {word: "certain", meaning: "adj.确实的；确定的", example: "I am certain that he will come to the party."},
+    {word: "polite", meaning: "adj.有礼貌的；客套的", example: "It is polite to say 'thank you' when someone helps you."},
+    {word: "alone", meaning: "adj.独自；寂寞 adv.独自", example: "The old man lives alone, but he doesn't feel lonely."},
+    {word: "method", meaning: "n.方法；条理", example: "We need to find a better method to solve this problem."},
+    {word: "skate", meaning: "v.滑冰", example: "Many children like to skate on the ice in winter."},
+    {word: "instead", meaning: "adv.代替；反而", example: "If you don't have milk, you can use water instead."},
+    {word: "memory", meaning: "n.记忆力；记忆", example: "She has a good memory and can remember things quickly."},
+    {word: "special", meaning: "adj.特别的；专用的", example: "Today is a special day because it is my birthday."},
+    {word: "celebrate", meaning: "v.庆祝；赞美", example: "We will celebrate the Spring Festival with a big dinner."},
+    {word: "team", meaning: "n.队，组 v.使合作", example: "Our team won the basketball game yesterday."},
+    {word: "continue", meaning: "v.持续；持续做", example: "The rain continued for the whole day."},
+    {word: "active", meaning: "adj.活跃的", example: "She is very active in class and always answers questions."},
+    {word: "century", meaning: "n.世纪；百年", example: "We are now living in the 21st century."},
+    {word: "cost", meaning: "n.费用 v.需付费", example: "How much does this dictionary cost?"},
+    {word: "discuss", meaning: "v.讨论；论述", example: "We will discuss the plan that was made last week."},
+    {word: "across", meaning: "adv.横过；在对面 prep.从一边到另一边", example: "Be careful when you walk across the street."},
+    {word: "government", meaning: "n.政府；政体", example: "The government is trying to improve the environment."},
+    {word: "pretend", meaning: "v.假装；装扮 adj.假装的", example: "The children pretended that they were pirates."},
+    {word: "society", meaning: "n.社会；社团", example: "We should learn how to get along with others in society."},
+    {word: "above", meaning: "prep.在……上面 adv.在上面 adj.上述的", example: "The temperature is above zero today."},
+    {word: "record", meaning: "n.记录；唱片 v.记录；录制", example: "He broke the school record in the 100-meter race."},
+    {word: "station", meaning: "n.火车站；长途汽车站", example: "I will meet you at the train station at 3 o'clock."}
+            ],
+            day8: [
+    {word: "excuse", meaning: "n.借口；理由 v.原谅", example: "Do not make excuses for being late."},
+    {word: "tire", meaning: "v.使疲劳，疲倦 n.轮胎", example: "The long walk tired the children out."},
+    {word: "fail", meaning: "v.失败；未做 n.不及格", example: "If you don't work hard, you may fail the exam."},
+    {word: "human", meaning: "n.人 adj.人本性的；有人情味的", example: "We should be kind to every human being."},
+    {word: "mind", meaning: "v.介意 n.头脑", example: "Would you mind closing the window? It's cold outside."},
+    {word: "order", meaning: "v.命令；定购 n.顺序；条理；命令；秩序", example: "The teacher ordered the students to be quiet."},
+    {word: "silence", meaning: "n.寂静；沉默", example: "There was a moment of silence before he spoke."},
+    {word: "introduce", meaning: "v.把……介绍（给）", example: "Let me introduce my friend Tom to you."},
+    {word: "plastic", meaning: "n.塑料 adj.塑料的；整形的", example: "We should use less plastic to protect the environment."},
+    {word: "proper", meaning: "adj.恰当的；正确的", example: "It is important to learn the proper way to use the machine."},
+    {word: "sick", meaning: "adj.生病的", example: "He didn't go to school because he was sick."},
+    {word: "thought", meaning: "n.看法；思想", example: "She sat quietly, lost in thought."},
+    {word: "cheap", meaning: "adj.便宜的", example: "The shoes were so cheap that I bought two pairs."},
+    {word: "guide", meaning: "n.指南；导游 v.指引；指导", example: "The tour guide showed us around the city."},
+    {word: "list", meaning: "n.清单；目录 v.列……清单", example: "Please make a list of the things that you need to buy."},
+    {word: "process", meaning: "n.过程 v.加工", example: "Learning a language is a long process."},
+    {word: "ski", meaning: "n.滑雪板 v.滑雪", example: "They go to the mountains to ski every winter."},
+    {word: "train", meaning: "n.火车 v.培训，训练", example: "It takes about two hours to go to Shanghai by train."},
+    {word: "borrow", meaning: "v.借；引用", example: "Can I borrow your pen? I forgot to bring mine."},
+    {word: "express", meaning: "v.表达 n.快递服务", example: "It is sometimes difficult to express your feelings in words."},
+    {word: "fight", meaning: "v.打仗；打架", example: "We should fight against pollution to protect our Earth."},
+    {word: "advantage", meaning: "n.优势；有利于", example: "One advantage of living in the city is that it is convenient."},
+    {word: "electric", meaning: "adj.电的 n.电", example: "We should save electric energy whenever possible."},
+    {word: "confident", meaning: "adj.自信的；确信的", example: "She is confident that she can pass the test."},
+    {word: "language", meaning: "n.语言", example: "English is a language that is spoken all over the world."},
+    {word: "expect", meaning: "v.预期；期望", example: "I expect that he will arrive on time."},
+    {word: "explain", meaning: "v.解释；说明", example: "Can you explain how this machine works?"},
+    {word: "realize", meaning: "v.意识到；实现", example: "I didn't realize how late it was until my mother called me."},
+    {word: "respect", meaning: "n./v.尊敬", example: "We should respect our teachers and parents."},
+    {word: "sightseeing", meaning: "n.观光；游览", example: "We did some sightseeing in Beijing during the summer holiday."},
+    {word: "stamp", meaning: "n.邮票 v.盖章；重踩", example: "My hobby is collecting stamps from different countries."},
+    {word: "spell", meaning: "v.拼写", example: "Can you spell your name, please?"},
+    {word: "beside", meaning: "prep.在……旁边", example: "The bank is beside the post office."}
+            ],
+            day9: [
+    {word: "among", meaning: "prep.在……中", example: "She is the tallest among her classmates."},
+    {word: "brain", meaning: "n.大脑；智力；聪明的人", example: "The human brain is a very complex organ."},
+    {word: "consider", meaning: "v.仔细考虑；认为", example: "We are considering going to the beach this weekend."},
+    {word: "manage", meaning: "v.管理；控制", example: "She manages a small company in the city."},
+    {word: "material", meaning: "n.材料；原料 adj.物质的；重要的", example: "We need to buy some materials for the science project."},
+    {word: "retire", meaning: "v.退休；（因伤）退出（比赛等）", example: "My grandfather retired at the age of 60."},
+    {word: "sting", meaning: "v.叮；敲诈 n.刺；叮伤", example: "Be careful of the bees, or they might sting you."},
+    {word: "accept", meaning: "v.接受；同意", example: "I hope you will accept my apology."},
+    {word: "direct", meaning: "adj.直接的；笔直的 v.导演；指路", example: "Can you direct me to the nearest hospital?"},
+    {word: "own", meaning: "adj.自己的 v.拥有", example: "I have my own room, which makes me very happy."},
+    {word: "provide", meaning: "v.提供；给予", example: "The school provides students with free lunch."},
+    {word: "suffer", meaning: "v.(因疾病、痛苦、悲伤等)受苦；遭受；忍受", example: "Many people suffered from the cold weather last winter."},
+    {word: "bank", meaning: "n.银行；岸 v.把（钱）存入银行；开账户", example: "We walked along the bank of the river after dinner."},
+    {word: "butterfly", meaning: "n.蝴蝶；蝶泳", example: "The butterfly which I saw in the garden was very beautiful."},
+    {word: "check", meaning: "n./v.检查", example: "You should check your answers before you hand in your paper."},
+    {word: "jungle", meaning: "n.（热带）丛林", example: "It is said that there are many wild animals in the jungle."},
+    {word: "president", meaning: "n.总统；主席", example: "The president of the company will give a speech tomorrow."},
+    {word: "chocolate", meaning: "n.巧克力", example: "Most children like to eat chocolate."},
+    {word: "energe", meaning: "n.精力；能源", example: "We should save energy by turning off the lights when we leave the room."},
+    {word: "form", meaning: "n.表格；形式 v.形成；建立", example: "Please fill in this form with your personal information."},
+    {word: "cartoon", meaning: "n.动画片；漫画", example: "My little brother enjoys watching cartoons on TV."},
+    {word: "mention", meaning: "v.提到；写到 n.提及", example: "He mentioned that he would travel to Japan next month."},
+    {word: "present", meaning: "adj.当前的；出席的 n.礼物；目前 v.提出；呈现", example: "All the students were present at the meeting."},
+    {word: "reflect", meaning: "v.反映；反射；表明", example: "The lake reflects the mountains around it."},
+    {word: "state", meaning: "n.状态；国家；州 v.陈述；公布", example: "The garden was in a messy state after the storm."},
+    {word: "imagine", meaning: "v.想象；认为", example: "Can you imagine what life will be like in 100 years?"},
+    {word: "attract", meaning: "v.吸引；引起", example: "The beautiful scenery attracts thousands of tourists every year."},
+    {word: "breath", meaning: "n.呼吸", example: "He ran so fast that he was out of breath."},
+    {word: "choice", meaning: "n.选择 adj.优选的", example: "You have to make a choice between the two books."},
+    {word: "delicious", meaning: "adj.美味的；令人愉快的", example: "The food that my mother cooks is always delicious."},
+    {word: "design", meaning: "n.设计；安排 v.设计；计划", example: "She designed a beautiful dress for her sister."},
+    {word: "invent", meaning: "v.发明；创造", example: "Thomas Edison invented the light bulb."},
+    {word: "prevent", meaning: "v.阻止；阻碍", example: "We should do something to prevent the river from being polluted."}
+            ],
+            day10: [
+    {word: "appear", meaning: "v.显得；似乎；出现", example: "The sun appeared from behind the clouds."},
+    {word: "describe", meaning: "v.描述；形容", example: "Can you describe the person who helped you?"},
+    {word: "field", meaning: "n.田地；领域", example: "The farmers are working in the field."},
+    {word: "land", meaning: "n.陆地；国家 v.降落", example: "The plane landed safely at the airport."},
+    {word: "mark", meaning: "v.做标记；评分 n.记号；成绩", example: "The teacher marked the correct answers with a red pen."},
+    {word: "amaze", meaning: "v.使惊奇；使惊愕", example: "I was amazed by the magic show that we saw yesterday."},
+    {word: "popular", meaning: "adj.受欢迎的；普遍的", example: "Basketball is a popular sport among teenagers."},
+    {word: "regret", meaning: "v.后悔；感到遗憾 n.懊悔；遗憾", example: "I regret that I didn't study harder for the exam."},
+    {word: "temperature", meaning: "n.气温；体温", example: "The temperature dropped to zero last night."},
+    {word: "against", meaning: "prep.反对；违反；倚靠", example: "We are against any form of pollution."},
+    {word: "hunt", meaning: "n./v.打猎；搜寻", example: "They went to the forest to hunt for rabbits."},
+    {word: "Internet", meaning: "n.互联网", example: "We can find a lot of useful information on the Internet."},
+    {word: "notice", meaning: "n.通知；公告牌 v.注意到", example: "Did you notice that there was a new student in our class?"},
+    {word: "comfortable", meaning: "adj.舒适的", example: "The sofa is so comfortable that I fell asleep on it."},
+    {word: "hate", meaning: "v.讨厌；憎恨 n.厌恶；所憎恨的人（或事物）", example: "I hate getting up early on cold mornings."},
+    {word: "perform", meaning: "v.执行；演出；运转", example: "The students will perform a play at the end of this term."},
+    {word: "reach", meaning: "v.到达；伸手；够得着", example: "I can't reach the book on the top shelf."},
+    {word: "stay", meaning: "v.停留；保持；暂住 n.停留；逗留", example: "We stayed at a hotel near the beach during our holiday."},
+    {word: "straight", meaning: "adv.笔直地；径直；直截了当地 adj.直的；直率的", example: "Go straight along this road, and you will see the library."},
+    {word: "various", meaning: "adj.各种各样的；多姿多彩的", example: "We have various activities to choose from after school."},
+    {word: "bright", meaning: "adj.明亮的；聪明的", example: "The sun is too bright to look at directly."},
+    {word: "discover", meaning: "v.发现；查明", example: "Columbus discovered America in 1492."},
+    {word: "risk", meaning: "n.危险；风险 v.冒险做", example: "It's not worth the risk to swim in the deep river."},
+    {word: "burn", meaning: "v.燃烧；发烫 n.烧伤；烫伤", example: "Dry wood burns easily."},
+    {word: "reduce", meaning: "v.减少；降低", example: "We should reduce the amount of waste we produce."},
+    {word: "smooth", meaning: "adj.光滑的；顺利的 v.使光滑", example: "The surface of the table is very smooth."},
+    {word: "achieve", meaning: "v.达到；完成", example: "If you work hard, you will achieve your dream one day."},
+    {word: "centre", meaning: "n.中心；中心区", example: "There is a large park in the centre of the city."},
+    {word: "survey", meaning: "n./v.调查；勘测", example: "We conducted a survey to find out students' hobbies."},
+    {word: "magazine", meaning: "n.杂志；期刊", example: "I like reading magazines about science and technology."},
+    {word: "artist", meaning: "n.艺术家；画家", example: "The artist who painted this picture is very famous."},
+    {word: "blood", meaning: "n.血；血统", example: "It is important to donate blood to help those in need."},
+    {word: "heat", meaning: "n.热；温度 v.加热；（使）变暖", example: "The heat from the sun makes us feel warm."}
+            ],
+            day11: [
+    {word: "shout", meaning: "v.大声说；喊叫 n.呼喊；喊叫声", example: "Don't shout at others, it's not polite."},
+    {word: "tap", meaning: "v.轻敲 n.水龙头；轻拍", example: "He tapped me on the shoulder to get my attention."},
+    {word: "article", meaning: "n.文章；物品；冠词", example: "I read an interesting article about space travel in the newspaper."},
+    {word: "satisfy", meaning: "v.使满意；使确信", example: "The result of the exam satisfied both the teachers and the students."},
+    {word: "trust", meaning: "v.信任；希望 n.信任；委托", example: "You should trust your friends when they need help."},
+    {word: "beach", meaning: "n.海滩 v.上岸", example: "We spent the whole afternoon playing on the beach."},
+    {word: "daily", meaning: "adj.日常的；按日的 n.日报", example: "Reading English newspapers daily can improve your reading skills."},
+    {word: "dirty", meaning: "adj.肮脏的；卑鄙的 v.弄脏；使变脏", example: "Please don't throw rubbish on the ground, it will dirty the environment."},
+    {word: "master", meaning: "n.主人；大师；硕士 v.掌握；控制", example: "It takes time to master a foreign language."},
+    {word: "represent", meaning: "v.代表；展示", example: "The dove represents peace in many cultures."},
+    {word: "serious", meaning: "adj.严重的；严肃的；认真的", example: "The pollution problem is becoming more and more serious."},
+    {word: "soil", meaning: "n.土壤；国土", example: "Plants need good soil to grow well."},
+    {word: "adult", meaning: "n.成年人 adj.成年的；成熟的", example: "Children should be accompanied by an adult when they cross the road."},
+    {word: "concert", meaning: "n.音乐会；演奏会", example: "We are going to a concert that will be held in the park."},
+    {word: "eagle", meaning: "n.鹰；雕", example: "The eagle has sharp eyes and can see things from far away."},
+    {word: "hole", meaning: "n.洞；裂口 v.打洞", example: "There is a hole in my sock, so I need to buy a new pair."},
+    {word: "place", meaning: "n.位置；地位 v.放置；安顿", example: "This is the place where we first met."},
+    {word: "sentence", meaning: "n.句子；判决 v.判刑", example: "Can you make a sentence with the word 'environment'?"},
+    {word: "while", meaning: "conj.当……的时候；然而 n.一段时间；一会儿", example: "I like listening to music while I am doing my homework."},
+    {word: "magic", meaning: "n.魔法；巫术 adj.有魔力的；神奇的", example: "The children were excited by the magic show."},
+    {word: "brave", meaning: "adj.勇敢的；崭新的 v.勇敢面对", example: "The brave fireman saved the child from the burning building."},
+    {word: "camp", meaning: "n.营地；度假营；阵营 v.宿营；野营", example: "We will camp by the lake this weekend."},
+    {word: "cheer", meaning: "n.欢呼声；欢乐的气氛 v.欢呼；鼓励", example: "The crowd cheered when their team scored a goal."},
+    {word: "event", meaning: "n.大事件；（体育运动的）比赛项目", example: "The Olympic Games is a great international event."},
+    {word: "expert", meaning: "n.专家；能手 adj.熟练的；内行的", example: "He is an expert in computer science."},
+    {word: "hide", meaning: "v.藏；隐瞒 n.藏身处", example: "The children hid behind the door to surprise their mother."},
+    {word: "seed", meaning: "n.种子；种子选手 v.结籽", example: "We planted the seeds in the garden and watered them every day."},
+    {word: "size", meaning: "n.大小；尺码", example: "What size shoes do you wear?"},
+    {word: "vegetable", meaning: "n.蔬菜；植物人", example: "We should eat more vegetables to keep healthy."},
+    {word: "depend", meaning: "v.依靠；信任", example: "Whether we will go for a picnic depends on the weather."},
+    {word: "avoid", meaning: "v.避免；回避", example: "You should avoid making the same mistake again."},
+    {word: "behaviour", meaning: "n.行为；态度；表现方式", example: "His good behaviour was praised by the teacher."},
+    {word: "fill", meaning: "v.（使）充满；填补；满足", example: "Please fill the bottle with water."}
+            ],
+            day12: [
+    {word: "affect", meaning: "v.影响；（感情上）深深打动", example: "The bad weather affected our plan to go hiking."},
+    {word: "poison", meaning: "n.毒药 v.毒害", example: "Some plants are poisonous and should not be eaten."},
+    {word: "responsible", meaning: "adj.有责任心的；承担责任的", example: "You should be responsible for your own actions."},
+    {word: "underground", meaning: "adj.地下的；秘密的 adv.在地下 n.地铁", example: "We took the underground to the city centre."},
+    {word: "actually", meaning: "adv.事实上；竟然", example: "I thought he was shy, but actually he is very outgoing."},
+    {word: "bridge", meaning: "n.桥；纽带；桥牌 v.造桥", example: "A new bridge was built over the river last year."},
+    {word: "capital", meaning: "n.首都；省会；大写字母；资本 adj.大写的", example: "Beijing is the capital of China."},
+    {word: "customer", meaning: "n.顾客", example: "The shop assistant is always friendly to every customer."},
+    {word: "earthquake", meaning: "n.地震", example: "Many houses were destroyed in the earthquake."},
+    {word: "influence", meaning: "n.影响；控制力 v.影响；对……起作用", example: "Parents have a great influence on their children."},
+    {word: "knowledge", meaning: "n.知识；学问", example: "Reading books is a good way to increase your knowledge."},
+    {word: "message", meaning: "n.信息", example: "I left a message on his desk, but he didn't see it."},
+    {word: "move", meaning: "v.移动；感动 n.行动；搬迁", example: "We will move to a new house next month."},
+    {word: "protect", meaning: "v.保护", example: "We should protect wild animals from being hunted."},
+    {word: "raise", meaning: "v.筹集；举起；增加", example: "He raised his hand to ask the teacher a question."},
+    {word: "wonder", meaning: "v.想知道 n.好奇；奇迹", example: "I wonder if it will rain tomorrow."},
+    {word: "ability", meaning: "n.能力；才智", example: "She has the ability to solve difficult problems."},
+    {word: "fantastic", meaning: "adj.极好的", example: "We had a fantastic time at the party last night."},
+    {word: "peace", meaning: "n.和平；平静", example: "We all wish for world peace."},
+    {word: "sorrow", meaning: "n.悲伤 v.感到（或表示）悲伤", example: "He felt great sorrow when his pet dog died."},
+    {word: "succeed", meaning: "v.成功；继承", example: "If you work hard, you will succeed in the future."},
+    {word: "community", meaning: "n.社区；团体；社团", example: "We should take an active part in community activities."},
+    {word: "lie", meaning: "v.说谎；躺下；位于 n.谎言", example: "It is wrong to lie to your parents."},
+    {word: "plenty", meaning: "pron.大量；众多 adv.大量；非常 n.富足；充裕", example: "There is plenty of food for everyone at the party."},
+    {word: "possible", meaning: "adj.可能的；合理的", example: "It is possible that he will come to the meeting."},
+    {word: "foreign", meaning: "adj.外国的；外交的", example: "Learning a foreign language is very useful."},
+    {word: "patience", meaning: "n.耐心；毅力", example: "You need patience when you are teaching children."},
+    {word: "refer", meaning: "v.提到；参考", example: "If you don't know the word, you can refer to the dictionary."},
+    {word: "strong", meaning: "adj.强壮的；强烈的", example: "He is strong enough to carry the heavy box."},
+    {word: "beat", meaning: "v.打败；敲打；有规律地作响", example: "Our team beat theirs in the basketball match."},
+    {word: "chemistry", meaning: "n.化学；化学性质", example: "We do experiments in the chemistry lab every week."},
+    {word: "conversation", meaning: "n.（非正式）谈话；交谈", example: "I had a long conversation with my friend on the phone."},
+    {word: "dry", meaning: "adj.干的；枯燥乏味的 v.使变干；弄干", example: "The clothes were dried in the sun."}
+            ],
+            day13: [
+    {word: "habit", meaning: "n.习惯", example: "It is a good habit to read every day."},
+    {word: "hurry", meaning: "v.匆忙；催促 n.匆忙；赶快", example: "We hurried to the station so that we wouldn't miss the train."},
+    {word: "matter", meaning: "n.问题；事件 v.要紧；有重大影响", example: "What's the matter? You look unhappy."},
+    {word: "relax", meaning: "v.放松；休息", example: "Listening to music can help you relax after a long day."},
+    {word: "calm", meaning: "adj.镇静的；沉着的 v.使平静；使镇定", example: "You should stay calm when you face difficulties."},
+    {word: "character", meaning: "n.性格；特点；角色", example: "He is a person with a strong character."},
+    {word: "crowd", meaning: "n.人群；观众 v.拥挤；挤满", example: "There was a large crowd of people waiting outside the stadium."},
+    {word: "pride", meaning: "n.骄傲；自豪", example: "She takes pride in her work and always does it well."},
+    {word: "share", meaning: "v.分享；分担", example: "We should learn to share with others."},
+    {word: "young", meaning: "adj.年轻的 n.年轻人", example: "The young should respect the old."},
+    {word: "attitude", meaning: "n.态度；看法", example: "A positive attitude is important for success."},
+    {word: "deadline", meaning: "n.截止日期", example: "The deadline for the project is next Friday."},
+    {word: "fair", meaning: "adj.公平的；合理的 adv.公平地 n.集市", example: "It is not fair to treat people differently."},
+    {word: "goal", meaning: "n.目标；球门", example: "His goal is to become a doctor in the future."},
+    {word: "proud", meaning: "adj.自豪的；骄傲的", example: "I am proud of my country."},
+    {word: "suggest", meaning: "v.建议；暗示", example: "I suggest that we should go to the library to study."},
+    {word: "talent", meaning: "n.天赋；才能", example: "She has a talent for drawing."},
+    {word: "value", meaning: "n.价值；重要性 v.重视；估价", example: "The value of friendship cannot be measured by money."},
+    {word: "volunteer", meaning: "n.志愿者 v.自愿做", example: "Many students volunteered to help clean up the park."},
+    {word: "warn", meaning: "v.警告；告诫", example: "The teacher warned us not to be late for class."},
+    {word: "wisdom", meaning: "n.智慧；才智", example: "With age comes wisdom."},
+    {word: "worry", meaning: "v.担心；发愁 n.担心；烦恼", example: "Don't worry about the exam, just do your best."},
+    {word: "youth", meaning: "n.青年时期；青春", example: "We should make good use of our youth."},
+    {word: "achieve", meaning: "v.达到；完成", example: "With hard work, you can achieve your goals."},
+    {word: "balance", meaning: "n.平衡；均衡 v.使平衡", example: "It is important to keep a balance between study and play."},
+    {word: "challenge", meaning: "n.挑战 v.向……挑战", example: "Learning a new language is a big challenge."},
+    {word: "decision", meaning: "n.决定；决心", example: "Making a decision is sometimes difficult."},
+    {word: "effort", meaning: "n.努力；尽力", example: "If you put more effort into your study, you will make progress."},
+    {word: "experience", meaning: "n.经验；经历 v.经历；体验", example: "Travelling is a good way to gain new experiences."},
+    {word: "improve", meaning: "v.改进；改善", example: "You need to improve your handwriting."},
+    {word: "organize", meaning: "v.组织；安排", example: "We will organize a class meeting next week."},
+    {word: "praise", meaning: "v.表扬；赞扬 n.赞扬；称赞", example: "The teacher praised him for his hard work."},
+    {word: "progress", meaning: "n.进步；进展 v.进步；进展", example: "She has made great progress in English this term."}
+            ],
+            day14: [
+    {word: "publish", meaning: "v.出版；发表", example: "The book was published last year and became very popular."},
+    {word: "strict", meaning: "adj.严格的", example: "Our teacher is strict with us, but we know it's for our own good."},
+    {word: "term", meaning: "n.学期；术语", example: "We will learn many new scientific terms this term."},
+    {word: "blind", meaning: "adj.盲目的；瞎的", example: "We should always help blind people cross the street."},
+    {word: "complain", meaning: "v.抱怨；控诉", example: "Some students complain that they have too much homework."},
+    {word: "convenience", meaning: "n.便利；（英）公共厕所", example: "Online shopping brings great convenience to our life."},
+    {word: "credit", meaning: "n.信用；信誉", example: "A good credit record is important for getting a loan from the bank."},
+    {word: "harmful", meaning: "adj.有害的", example: "Smoking is harmful to your health."},
+    {word: "leader", meaning: "n.领导者；指挥者", example: "He is the leader of the team and makes important decisions."},
+    {word: "prize", meaning: "n.奖品；奖赏", example: "She won the first prize in the English speech competition."},
+    {word: "speech", meaning: "n.演讲；讲话", example: "The principal gave a speech at the school opening ceremony."},
+    {word: "ancient", meaning: "adj.古代的；古老的", example: "We visited the ancient city of Xi'an last summer."},
+    {word: "belt", meaning: "n.带；腰带 v.用带子系住", example: "Please fasten your seat belt when the plane takes off."},
+    {word: "bet", meaning: "n./v.打赌", example: "I bet that our team will win the game."},
+    {word: "post", meaning: "n.邮件；岗位 v.邮递；公布", example: "I will post the letter for you on my way home."},
+    {word: "proud", meaning: "adj.自豪的；得意的", example: "We are proud of our country's great achievements."},
+    {word: "return", meaning: "v.返回；报答 n.返回；归还", example: "Please return the book to the library when you finish reading it."},
+    {word: "silly", meaning: "adj.愚蠢的 n.傻瓜", example: "It was silly of him to make such a mistake."},
+    {word: "sort", meaning: "n.种类 v.将……分类", example: "We need to sort these books into different categories."},
+    {word: "bath", meaning: "n.沐浴 v.洗澡", example: "Taking a warm bath can help you relax after a tiring day."},
+    {word: "circle", meaning: "n.循环；圆；圈子 v.划圈", example: "The students sat in a circle and discussed the problem."},
+    {word: "correct", meaning: "adj.正确的 v.改正", example: "Please correct me if I make any mistakes."},
+    {word: "date", meaning: "n.日期；约会 v.和……约会", example: "What's the date today? It's October 1st, our National Day."},
+    {word: "except", meaning: "prep.除……之外", example: "Everyone passed the exam except Tom."},
+    {word: "experiment", meaning: "n.实验；尝试 v.尝试；进行试验", example: "We did an interesting experiment in the chemistry class."},
+    {word: "flight", meaning: "n.飞行；班机", example: "Our flight to London will take off at 3 p.m."},
+    {word: "hometown", meaning: "n.家乡；故乡", example: "I miss my hometown very much, especially the food there."},
+    {word: "improve", meaning: "v.改善；增加", example: "You need to improve your handwriting to make it clearer."},
+    {word: "practice", meaning: "v./n.实践；练习", example: "Practice makes perfect, so keep trying."},
+    {word: "saying", meaning: "n.话；谚语", example: "\"Where there is a will, there is a way\" is a famous saying."},
+    {word: "addict", meaning: "v.使沉溺；使上瘾 n.有瘾的人；入迷的人", example: "We should not let ourselves become addicts to computer games."},
+    {word: "belief", meaning: "n.相信；信赖；信仰", example: "I have a strong belief that he will succeed one day."},
+    {word: "immediately", meaning: "adv.立即；直接地", example: "Please come to my office immediately after class."}
+            ],
+            day15: [
+    {word: "science", meaning: "n.科学；理科", example: "We learn science to understand the world around us."},
+    {word: "structure", meaning: "n.结构；构造", example: "The structure of this building is very special."},
+    {word: "chat", meaning: "n./v.聊天；闲谈", example: "We often chat with each other during the break."},
+    {word: "death", meaning: "n.死；死亡", example: "The death of his pet dog made him very sad."},
+    {word: "disable", meaning: "v.使失去能力；使残废", example: "The accident disabled him for life."},
+    {word: "disappoint", meaning: "v.使失望", example: "I don't want to disappoint my parents, so I study hard."},
+    {word: "habitat", meaning: "n.栖息地；产地", example: "We should protect the natural habitat of wild animals."},
+    {word: "price", meaning: "n.价格；代价", example: "The price of this book is reasonable."},
+    {word: "promise", meaning: "n./v.许诺；允诺", example: "He promised to help me with my English."},
+    {word: "relative", meaning: "n.亲戚；相关物 adj.相对的；有关系的", example: "We will visit our relatives during the Spring Festival."},
+    {word: "sunshine", meaning: "n.阳光", example: "The sunshine makes us feel warm and happy."},
+    {word: "terrible", meaning: "adj.可怕的；糟糕的", example: "We had a terrible time during the typhoon."},
+    {word: "thankful", meaning: "adj.感谢的；欣慰的", example: "I am thankful for all the help you've given me."},
+    {word: "cheat", meaning: "v.欺骗；作弊 n.作弊；骗子", example: "It's wrong to cheat in exams."},
+    {word: "surf", meaning: "v.冲浪；浏览 n.海浪", example: "Many young people like to surf the Internet."},
+    {word: "argue", meaning: "v.争论；辩论", example: "They often argue about small things."},
+    {word: "average", meaning: "n.平均；平均数 adj.平均的；普通的", example: "The average temperature in July is 30 degrees."},
+    {word: "season", meaning: "n.季节；季", example: "Spring is my favorite season because flowers bloom everywhere."},
+    {word: "talent", meaning: "n.才能；天才", example: "She has a talent for playing the piano."},
+    {word: "task", meaning: "n.任务", example: "Our task is to clean the classroom after school."},
+    {word: "asleep", meaning: "adj.睡着的 adv.熟睡地", example: "The baby fell asleep in his mother's arms."},
+    {word: "compare", meaning: "v.相比；比较 n.比较", example: "If you compare the two pictures, you will find some differences."},
+    {word: "damage", meaning: "n./v.损害；损毁", example: "The storm caused great damage to the crops."},
+    {word: "disease", meaning: "n.病；弊病", example: "We should wash hands often to prevent diseases."},
+    {word: "hobby", meaning: "n.嗜好；业余爱好", example: "My hobby is collecting stamps from different countries."},
+    {word: "journey", meaning: "n.旅行；行程 v.旅行", example: "We had a pleasant journey to the mountains."},
+    {word: "point", meaning: "n.要点；得分 v.指向", example: "The teacher pointed to the map and explained the geography."},
+    {word: "regard", meaning: "v.考虑；看待；把……看作", example: "We regard him as our best friend."},
+    {word: "stand", meaning: "v.站立；忍受", example: "I can't stand the noise from the construction site."},
+    {word: "treasure", meaning: "n.财富；财宝 v.珍爱；珍藏", example: "We should treasure our friendship."},
+    {word: "work", meaning: "v.工作 n.作品；著作", example: "My father works in a hospital."},
+    {word: "abroad", meaning: "adv.在国外；到海外 adj.往国外的", example: "She plans to study abroad after graduating from high school."},
+    {word: "connect", meaning: "v.连接；连结；联合", example: "The bridge connects the two parts of the city."}
+            ],
+            day16: [
+    {word: "drug", meaning: "n.药；毒品", example: "It's dangerous to take drugs without a doctor's advice."},
+    {word: "exchange", meaning: "n./v.交换；兑换", example: "We exchange gifts on Christmas Day."},
+    {word: "medicine", meaning: "n.药；医学", example: "You should take the medicine three times a day."},
+    {word: "opinion", meaning: "n.意见；主张", example: "In my opinion, we should protect the environment."},
+    {word: "report", meaning: "n.报告；报道；成绩单 v.报告", example: "The students reported what they had seen to the teacher."},
+    {word: "rule", meaning: "n.规则 v.统治；规定", example: "We must obey the school rules."},
+    {word: "soldier", meaning: "n.军人", example: "The soldiers are training hard to protect our country."},
+    {word: "strength", meaning: "n.力量；力气", example: "He doesn't have enough strength to carry the heavy box."},
+    {word: "way", meaning: "n.方法；道路", example: "Could you tell me the way to the railway station?"},
+    {word: "wide", meaning: "adj.广泛的；宽的", example: "The river is too wide to swim across."},
+    {word: "afford", meaning: "v.买得起", example: "We can't afford to buy a new car now."},
+    {word: "champion", meaning: "n.冠军 v.为……而斗争", example: "She became the champion of the tennis competition."},
+    {word: "destroy", meaning: "v.破坏；毁坏", example: "The fire destroyed the whole forest."},
+    {word: "height", meaning: "n.高度；身高", example: "What is the height of that mountain?"},
+    {word: "illness", meaning: "n.疾病；病", example: "He didn't come to school because of illness."},
+    {word: "similar", meaning: "adj.相似的 n.类似物", example: "Our opinions are similar on this matter."},
+    {word: "skin", meaning: "n.皮肤", example: "We should protect our skin from the sun."},
+    {word: "smell", meaning: "v.嗅，闻 n.气味，嗅觉", example: "The flowers smell sweet in the garden."},
+    {word: "stomach", meaning: "n.胃；腹部", example: "I have a stomach ache after eating too much."},
+    {word: "travel", meaning: "v.旅行 n.旅行；游历", example: "I like to travel to different countries."},
+    {word: "add", meaning: "v.增加；计算……总和", example: "Please add some sugar to the coffee."},
+    {word: "ahead", meaning: "adj.在前的；领先的 adv.向前地；提前地", example: "We need to plan ahead for the project."},
+    {word: "attend", meaning: "v.出席；上（大学等）；照料", example: "All students must attend the meeting tomorrow."},
+    {word: "belong", meaning: "v.属于", example: "This book belongs to the school library."},
+    {word: "coach", meaning: "n.教练；长途汽车 v.训练；指导", example: "The football coach trains the team every afternoon."},
+    {word: "cute", meaning: "adj.可爱的；漂亮的", example: "The little puppy looks very cute."},
+    {word: "engineer", meaning: "n.工程师 v.密谋策划；设计", example: "My brother is an engineer who designs bridges."},
+    {word: "instructor", meaning: "n.指导者；讲师", example: "The swimming instructor taught us how to swim safely."},
+    {word: "mad", meaning: "adj.疯狂的；着迷的", example: "She is mad about pop music."},
+    {word: "province", meaning: "n.省；领域", example: "Zhejiang Province is in the east of China."},
+    {word: "soft", meaning: "adj.软的；温柔的", example: "The sofa is very soft and comfortable."},
+    {word: "together", meaning: "adv.一起；总共", example: "Let's work together to finish the task."},
+    {word: "audience", meaning: "n.观众；听众；读者", example: "The audience clapped loudly after the performance."}
+            ],
+            day17: [
+    {word: "awful", meaning: "adj.很坏的；极讨厌的", example: "The weather was awful yesterday with heavy rain and strong wind."},
+    {word: "basic", meaning: "adj.基本的；初级的", example: "We need to learn the basic rules of grammar first."},
+    {word: "bury", meaning: "v.埋葬", example: "They buried the treasure under the big tree."},
+    {word: "challenge", meaning: "n.挑战；质疑 v.向（某人）挑战；质疑", example: "Learning a new language is a big challenge."},
+    {word: "contact", meaning: "n./v.联系；接触", example: "Please contact me if you have any questions."},
+    {word: "couple", meaning: "n.一对；两个人", example: "The young couple plan to travel around the world."},
+    {word: "crazy", meaning: "adj.疯狂的；生气的", example: "He is crazy about basketball and plays it every day."},
+    {word: "doubt", meaning: "n.疑惑 v.怀疑", example: "I have no doubt that he will keep his promise."},
+    {word: "exhibition", meaning: "n.展览，展览品；表演，表现", example: "We visited an art exhibition in the museum last week."},
+    {word: "manner", meaning: "n.方法；礼貌；礼仪", example: "It's important to have good manners when you talk to others."},
+    {word: "marry", meaning: "v.结婚；嫁；娶", example: "They plan to marry next year."},
+    {word: "million", meaning: "n.一百万；大量", example: "Millions of people watched the football match on TV."},
+    {word: "pollute", meaning: "v.污染，弄脏", example: "We should not pollute the rivers with waste."},
+    {word: "research", meaning: "n.研究；调查", example: "Scientists are doing research on climate change."},
+    {word: "skill", meaning: "n.技巧；本领", example: "Reading is an important skill that we need to learn."},
+    {word: "university", meaning: "n.（综合性）大学", example: "She hopes to go to university after finishing high school."},
+    {word: "vacation", meaning: "n.假期", example: "We are going to the beach during the summer vacation."},
+    {word: "associate", meaning: "v.联系；（与……）混在一起", example: "We often associate spring with new beginnings."},
+    {word: "cancer", meaning: "n.癌症；（社会）毒瘤", example: "Smoking can cause lung cancer."},
+    {word: "church", meaning: "n.教堂；礼拜（仪式）", example: "They go to church every Sunday."},
+    {word: "climate", meaning: "n.气候", example: "The climate in this area is very pleasant."},
+    {word: "digital", meaning: "adj.数码的，数字式的", example: "Most cameras are digital now."},
+    {word: "enter", meaning: "v.进来；开始从事", example: "Please knock before you enter the room."},
+    {word: "graduate", meaning: "v.毕业，获得（学位）n.毕业生", example: "She will graduate from university next year."},
+    {word: "interest", meaning: "n.兴趣 v.使感兴趣", example: "He has a great interest in science."},
+    {word: "lesson", meaning: "n.一节课；经验；教训", example: "We have an English lesson every day."},
+    {word: "mountain", meaning: "n.高山；山脉", example: "We climbed the mountain and enjoyed the beautiful view."},
+    {word: "ocean", meaning: "n.海洋", example: "The Pacific Ocean is the largest ocean in the world."},
+    {word: "stop", meaning: "v.停止；阻止 n.公交车站", example: "The bus stopped at the bus stop to pick up passengers."},
+    {word: "strange", meaning: "adj.奇怪的；陌生的", example: "I heard a strange noise outside last night."},
+    {word: "balance", meaning: "n.平衡；均势", example: "It's important to keep a balance between work and rest."},
+    {word: "bow", meaning: "v.鞠躬；点头；（使）弯曲 n.鞠躬；弯腰行礼", example: "In some countries, people bow to show respect."},
+    {word: "career", meaning: "n.职业；事业；生涯", example: "Teaching is a rewarding career."}
+            ],
+            day18: [
+    {word: "deliver", meaning: "v.递送；传送；发布", example: "The postman delivers letters to every house."},
+    {word: "inform", meaning: "v.通知；通告", example: "Please inform me if there is any change in the plan."},
+    {word: "painful", meaning: "adj.令人疼痛的；令人痛苦的", example: "The wound is still painful and needs treatment."},
+    {word: "private", meaning: "adj.私有的，私人的", example: "This is a private conversation, so please don't interrupt."},
+    {word: "regular", meaning: "adj.规则的，有规律的；频繁的", example: "We should have regular meals to keep healthy."},
+    {word: "realationship", meaning: "n.关系；联系", example: "They have a good relationship with their neighbors."},
+    {word: "rescue", meaning: "v.营救 n.获救，救援", example: "The firemen rescued the child from the burning building."},
+    {word: "aim", meaning: "n.目标，目的 v.目的是", example: "Our aim is to finish the project by Friday."},
+    {word: "apply", meaning: "v.申请；应用", example: "You need to apply for a passport before going abroad."},
+    {word: "cure", meaning: "v.治愈 n.治疗", example: "Doctors are trying to find a cure for cancer."},
+    {word: "judge", meaning: "v.判断，断定 n.法官", example: "You should not judge a person by his appearance."},
+    {word: "monster", meaning: "n.怪物，怪兽；庞然大物", example: "The children were scared by the monster in the movie."},
+    {word: "organization", meaning: "n.组织；团体；机构", example: "She works for an organization that helps poor children."},
+    {word: "race", meaning: "n.赛跑，速度竞赛；竞争", example: "He won the first place in the 100-meter race."},
+    {word: "solve", meaning: "v.解决，处理", example: "We need to solve this problem as soon as possible."},
+    {word: "battery", meaning: "n.电池；一群", example: "The remote control needs two batteries."},
+    {word: "blow", meaning: "v.吹；刮动；吹奏", example: "The wind blew strongly during the storm."},
+    {word: "board", meaning: "n.板，木板 v.上船（或火车、飞机、汽车）", example: "We will board the plane at 10 o'clock."},
+    {word: "candle", meaning: "n.蜡烛", example: "We lit candles when the electricity went out."},
+    {word: "conclusion", meaning: "n.结论，推论；结果", example: "After much discussion, we came to a conclusion."},
+    {word: "infer", meaning: "v.推断，推论", example: "From his smile, I inferred that he was happy."},
+    {word: "resource", meaning: "n.资源；财力；资料", example: "We should save natural resources for the future."},
+    {word: "step", meaning: "n.步骤；台阶 v.踩，行走", example: "Be careful when you go down the steps."},
+    {word: "brush", meaning: "n.刷子；灌木丛 v.刷净", example: "I brush my teeth twice a day."},
+    {word: "congratulation", meaning: "n.祝贺；贺词", example: "Congratulations on your success in the competition!"},
+    {word: "detail", meaning: "n.细节；琐事；详情", example: "Please tell me the details of the plan."},
+    {word: "effort", meaning: "n.努力；尽力；费力的事", example: "With great effort, he finally passed the exam."},
+    {word: "embarrass", meaning: "v.使尴尬；使窘迫；使陷入困境", example: "I was embarrassed when I forgot his name."},
+    {word: "lazy", meaning: "adj.懒惰的；马虎的", example: "He is too lazy to clean his room."},
+    {word: "praise", meaning: "v.赞扬；称赞 n.赞美", example: "The teacher praised him for his hard work."},
+    {word: "prepare", meaning: "v.准备", example: "We need to prepare for the exam."},
+    {word: "style", meaning: "n.方式；款式", example: "She has her own style of dressing."},
+    {word: "support", meaning: "v.支持；鼓励 n.支撑；赞助", example: "My family always supports me in my decisions."}
+            ],
+            day19: [
+    {word: "uniform", meaning: "n.制服；校服", example: "All students must wear school uniform."},
+    {word: "apologize", meaning: "v.道歉", example: "You should apologize for being late."},
+    {word: "band", meaning: "n.乐队；带子", example: "The band played beautiful music at the concert."},
+    {word: "burden", meaning: "n.（义务、责任等的）重担；负担", example: "He doesn't want to be a burden to his family."},
+    {word: "ceremony", meaning: "n.典礼；仪式", example: "The opening ceremony of the Olympic Games was wonderful."},
+    {word: "coast", meaning: "n.海岸；海滨", example: "We spent our holiday on the south coast."},
+    {word: "condition", meaning: "n.状况，状态；环境，条件", example: "The car is in good condition."},
+    {word: "desperate", meaning: "adj.不顾一切的；绝望的", example: "They were desperate for help after the earthquake."},
+    {word: "display", meaning: "n./v.陈列；展览", example: "The museum displays many ancient artifacts."},
+    {word: "harvest", meaning: "n.收割；收获", example: "Farmers are busy with the harvest in autumn."},
+    {word: "result", meaning: "n.结果，后果 v.导致", example: "The result of the exam will be announced next week."},
+    {word: "spread", meaning: "n./v.传播；扩展", example: "The news spread quickly throughout the school."},
+    {word: "store", meaning: "v.储存，贮藏 n.商店；店铺", example: "We need to store enough food for the winter."},
+    {word: "type", meaning: "n.类型；特征 v.打字", example: "What type of music do you like?"},
+    {word: "alive", meaning: "adj.活着的", example: "Fortunately, all passengers were found alive after the accident."},
+    {word: "annoy", meaning: "v.打扰；惹恼", example: "Loud noises annoy me when I'm studying."},
+    {word: "beyond", meaning: "prep.超过；越过 adv.在远处", example: "The problem is beyond my ability to solve."},
+    {word: "bush", meaning: "n.灌木丛", example: "The rabbit hid in the bush."},
+    {word: "classical", meaning: "adj.古典的；经典的", example: "She enjoys listening to classical music."},
+    {word: "contest", meaning: "v.竞争；争辩 n.比赛", example: "He won first prize in the speech contest."},
+    {word: "depress", meaning: "v.使沮丧，使丧气", example: "The bad news depressed everyone in the room."},
+    {word: "earn", meaning: "v.获得，挣得；赚得", example: "He earns money by delivering newspapers."},
+    {word: "equip", meaning: "v.装备；配备；提供", example: "The school is equipped with modern computers."},
+    {word: "honor", meaning: "n.荣誉 v.给……以荣誉；尊敬", example: "It's an honor to be invited to speak here."},
+    {word: "suppose", meaning: "v.假定；猜想；推测", example: "I suppose that he will come to the party."},
+    {word: "taste", meaning: "v.尝起来 n.味道，口味", example: "The soup tastes delicious."},
+    {word: "traffic", meaning: "n.交通；贸易；运输", example: "The traffic in the city center is always heavy."},
+    {word: "weigh", meaning: "v.称……的重量；权衡；考虑", example: "Can you weigh this parcel for me?"},
+    {word: "astronaut", meaning: "n.宇航员；太空人", example: "The astronaut walked on the moon."},
+    {word: "decorate", meaning: "v.装饰；布置", example: "We decorated the classroom for the Christmas party."},
+    {word: "dish", meaning: "n.碗，盘；一道菜", example: "My mother cooked a special dish for my birthday."},
+    {word: "double", meaning: "adj.双倍的；双重的 n.两倍；双份", example: "The price of the house has doubled in five years."},
+    {word: "entertainment", meaning: "n.娱乐；文娱节目", example: "Watching movies is a popular form of entertainment."}
+            ],
+            day20: [
+    {word: "profession", meaning: "n.职业；同行", example: "Teaching is a noble profession."},
+    {word: "score", meaning: "n.分数，得分 v.得分", example: "He scored the winning goal in the football match."},
+    {word: "sound", meaning: "v.听起来 n.声音", example: "Your plan sounds interesting."},
+    {word: "underline", meaning: "v.在……下画线；强调", example: "Please underline the key words in the text."},
+    {word: "aid", meaning: "n./v.帮助；援助", example: "Many countries sent aid to the earthquake area."},
+    {word: "amount", meaning: "n.数量；金额 v.总计；合计", example: "A large amount of money was spent on the project."},
+    {word: "amusement", meaning: "n.娱乐活动；可笑，愉悦", example: "The amusement park is always full of children."},
+    {word: "blame", meaning: "v.责备 n.责备；坏事或错事的责任", example: "Don't blame others for your own mistakes."},
+    {word: "case", meaning: "n.情况；实例；箱", example: "In most cases, practice makes perfect."},
+    {word: "cash", meaning: "n.现金", example: "I need to withdraw some cash from the bank."},
+    {word: "download", meaning: "v.下载", example: "You can download the software from the Internet."},
+    {word: "refuse", meaning: "v.拒绝", example: "He refused to answer the question."},
+    {word: "reply", meaning: "n./v.回复，答复", example: "I am waiting for his reply to my email."},
+    {word: "roomate", meaning: "n.室友", example: "My roommate and I get along very well."},
+    {word: "sweep", meaning: "v.扫除；打扫", example: "We sweep the floor every day."},
+    {word: "technology", meaning: "n.科技；工业技术", example: "Modern technology has changed our lives greatly."},
+    {word: "tourist", meaning: "n.旅行者；观光者", example: "Many tourists visit the Great Wall every year."},
+    {word: "admire", meaning: "v.钦佩；赞美", example: "I admire her for her courage and determination."},
+    {word: "calendar", meaning: "n.日历，日程表", example: "Mark the important dates on your calendar."},
+    {word: "confuse", meaning: "v.使混乱；使困惑", example: "The complicated instructions confused me."},
+    {word: "dare", meaning: "v.挑战；不惧；胆敢", example: "He didn't dare to tell the truth."},
+    {word: "digest", meaning: "v.消化；领悟；理解", example: "It takes time to digest all this information."},
+    {word: "discourage", meaning: "v.使气馁，使沮丧", example: "Don't let failure discourage you."},
+    {word: "injury", meaning: "n.伤害；受伤处", example: "He suffered a serious injury in the accident."},
+    {word: "match", meaning: "v.使相配 n.比赛；火柴", example: "Your tie matches your shirt perfectly."},
+    {word: "repair", meaning: "v.修复，恢复；修理", example: "My father repaired my bicycle yesterday."},
+    {word: "trouble", meaning: "n./v.麻烦，烦恼", example: "I'm sorry to trouble you, but can you help me?"},
+    {word: "award", meaning: "v.授予 n.奖品", example: "She was awarded the first prize in the competition."},
+    {word: "charge", meaning: "v.充电；控诉 n.责任；费用", example: "Please charge your phone before we leave."},
+    {word: "curious", meaning: "adj.好奇的", example: "Children are curious about the world around them."},
+    {word: "differ", meaning: "v.使……不同", example: "Our opinions differ on this matter."},
+    {word: "hang", meaning: "v.悬，挂；垂下", example: "We hang pictures on the wall to make the room beautiful."},
+    {word: "harbour", meaning: "n.海港", example: "The ship entered the harbour safely."}
+            ],
+            day21: [
+    {word: "anxious", meaning: "adj.焦虑的，忧虑的；渴望的", example: "She is anxious about her exam results."},
+    {word: "appreciate", meaning: "v.欣赏；重视；感激", example: "I appreciate your help with my English."},
+    {word: "arrangement", meaning: "n.安排；筹备；约定", example: "We need to make arrangements for the meeting."},
+    {word: "background", meaning: "n.背景", example: "The photo shows a mountain in the background."},
+    {word: "visit", meaning: "n./v.访问；拜访；参观", example: "We will visit the science museum tomorrow."},
+    {word: "aloud", meaning: "adv.出声地；大声地", example: "Please read the text aloud so everyone can hear."},
+    {word: "benefit", meaning: "n.优势；益处 v.使受益", example: "Exercise benefits our health."},
+    {word: "composition", meaning: "n.作文；（音乐、艺术、诗歌）作品", example: "I wrote a composition about my summer holiday."},
+    {word: "concentrate", meaning: "v.集中（注意力），聚精会神；使……集中", example: "You need to concentrate on your studies."},
+    {word: "escape", meaning: "v.逃跑；摆脱 n.逃脱；逃避", example: "The prisoner escaped from the prison."},
+    {word: "humorous", meaning: "adj.滑稽有趣的；有幽默感的", example: "He is a humorous person and always makes us laugh."},
+    {word: "remain", meaning: "v.仍然是；剩余；遗留", example: "Please remain in your seats until the bus stops."},
+    {word: "system", meaning: "n.（思想或理论）体系，制度；系统", example: "We have a good education system in our country."},
+    {word: "shame", meaning: "n.羞耻，羞愧；遗憾", example: "It's a shame that you can't come to the party."},
+    {word: "available", meaning: "adj.可获得的，可用的；有空的", example: "Is the manager available now? I need to talk to him."},
+    {word: "command", meaning: "n.命令 v.命令；指挥", example: "The officer commanded the soldiers to march forward."},
+    {word: "degree", meaning: "n.（温度、角度）度数；程度；学位", example: "The temperature today is 25 degrees Celsius."},
+    {word: "dig", meaning: "v.挖；掘（地）", example: "They are digging a hole to plant the tree."},
+    {word: "disaster", meaning: "n.灾难；灾祸", example: "The earthquake was a terrible disaster."},
+    {word: "main", meaning: "adj.主要的；最重要的", example: "What is the main idea of this passage?"},
+    {word: "note", meaning: "n.笔记；纸币", example: "Please take notes while you are listening."},
+    {word: "traditional", meaning: "adj.传统的；习俗的", example: "We eat traditional food during the Spring Festival."},
+    {word: "use", meaning: "v.使用；利用 n.使用", example: "We use computers to do many things."},
+    {word: "impress", meaning: "v.给……留下深刻的印象；使钦佩", example: "Her speech impressed everyone at the meeting."},
+    {word: "insist", meaning: "v.坚决要求；坚持", example: "He insisted on paying for the meal."},
+    {word: "positive", meaning: "adj.自信的；积极乐观的", example: "We should keep a positive attitude towards life."},
+    {word: "surprise", meaning: "n.惊奇，惊讶 v.使惊奇；使诧异", example: "The news surprised everyone in the room."},
+    {word: "switch", meaning: "n.（电路的）开关 v.（使）改变，转变", example: "Please switch off the lights when you leave."}
+            ]
+        };
 
-        // 测试题数据
-        const quizQuestions = [
-            {
-                question: "It is ________ to protect the environment for future generations.",
-                options: ["important", "value", "different", "write"],
-                correct: 0,
-                explanation: "正确答案是 important。句子意思是：为子孙后代保护环境是很重要的。这里需要一个形容词作表语，important 符合语境。句子结构：It is + adj. + to do sth."
-            },
-            {
-                question: "She always ________ a smile on her face, which makes her very approachable.",
-                options: ["wears", "plants", "writes", "follows"],
-                correct: 0,
-                explanation: "正确答案是 wears。句子意思是：她总是面带微笑，这使她非常平易近人。wear 在这里表示'带着，呈现'的意思，是固定搭配 wear a smile。"
-            },
-            {
-                question: "People from ________ cultures have ________ customs and traditions.",
-                options: ["different", "international", "busy", "wild"],
-                correct: 0,
-                explanation: "正确答案是 different。句子意思是：来自不同文化的人们有不同的习俗和传统。different 表示'不同的'，符合语境。句子使用了定语从句和并列结构。"
-            },
-            {
-                question: "She likes to ________ stories in her free time, and she hopes to become a famous author one day.",
-                options: ["write", "read", "paint", "collect"],
-                correct: 0,
-                explanation: "正确答案是 write。句子意思是：她喜欢在空闲时间写故事，并希望有一天能成为著名作家。write stories 是固定搭配，表示'写故事'。句子包含宾语从句和不定式作宾语。"
-            },
-            {
-                question: "We need to ________ more trees to reduce air pollution and combat climate change.",
-                options: ["plant", "value", "wait", "touch"],
-                correct: 0,
-                explanation: "正确答案是 plant。句子意思是：我们需要种植更多的树木来减少空气污染和应对气候变化。plant trees 是固定搭配，表示'植树'。句子使用了不定式作目的状语。"
-            },
-            {
-                question: "He wrote a beautiful ________ about his hometown, which was published in a local magazine.",
-                options: ["poem", "law", "idea", "planet"],
-                correct: 0,
-                explanation: "正确答案是 poem。句子意思是：他写了一首关于家乡的美丽诗歌，发表在当地杂志上。write a poem 是固定搭配，表示'写诗'。句子包含一个非限制性定语从句。"
-            },
-            {
-                question: "Everyone must obey the ________ to maintain social order and ensure justice.",
-                options: ["law", "side", "hand", "spring"],
-                correct: 0,
-                explanation: "正确答案是 law。句子意思是：每个人都必须遵守法律以维持社会秩序和确保正义。obey the law 是固定搭配，表示'遵守法律'。句子使用了不定式作目的状语。"
-            },
-            {
-                question: "Don't ________ about the exam; you have prepared well and will definitely do a good job.",
-                options: ["worry", "hope", "treat", "decide"],
-                correct: 0,
-                explanation: "正确答案是 worry。句子意思是：不要担心考试；你准备得很好，一定会考得很好。worry about 是固定搭配，表示'担心'。句子使用了并列句结构。"
-            },
-            {
-                question: "We had to ________ for an hour before the bus arrived, which made us late for the meeting.",
-                options: ["wait", "hear", "enjoy", "follow"],
-                correct: 0,
-                explanation: "正确答案是 wait。句子意思是：我们不得不等了一个小时公交车才来，这使我们开会迟到了。wait for 是固定搭配，表示'等待'。句子包含一个非限制性定语从句。"
-            },
-            {
-                question: "The Olympic Games is an ________ sports event that brings together athletes from all over the world.",
-                options: ["international", "important", "different", "busy"],
-                correct: 0,
-                explanation: "正确答案是 international。句子意思是：奥运会是一项国际体育赛事，汇集了来自世界各地的运动员。international 表示'国际的'，符合语境。句子包含一个定语从句。"
-            },
-            {
-                question: "Please ________ the instructions carefully to complete the task successfully.",
-                options: ["follow", "write", "wear", "plant"],
-                correct: 0,
-                explanation: "正确答案是 follow。句子意思是：请仔细遵循说明以成功完成任务。follow instructions 是固定搭配，表示'遵循说明'。句子使用了不定式作目的状语。"
-            },
-            {
-                question: "She came up with a brilliant ________ to solve the problem that had troubled us for weeks.",
-                options: ["idea", "poem", "law", "value"],
-                correct: 0,
-                explanation: "正确答案是 idea。句子意思是：她想出了一个绝妙的主意来解决困扰我们数周的问题。come up with an idea 是固定搭配，表示'想出主意'。句子包含一个定语从句。"
-            },
-            {
-                question: "I really ________ reading books in my spare time because it helps me relax and learn new things.",
-                options: ["enjoy", "hope", "worry", "wait"],
-                correct: 0,
-                explanation: "正确答案是 enjoy。句子意思是：我真的很喜欢在空闲时间读书，因为它帮助我放松和学习新事物。enjoy doing sth 是固定搭配，表示'喜欢做某事'。句子包含一个原因状语从句。"
-            },
-            {
-                question: "Earth is the only ________ known to support life, which makes it very special in the universe.",
-                options: ["planet", "side", "hand", "spring"],
-                correct: 0,
-                explanation: "正确答案是 planet。句子意思是：地球是已知唯一支持生命的行星，这使它在宇宙中非常特别。planet 表示'行星'，符合语境。句子包含一个非限制性定语从句。"
-            },
-            {
-                question: "English is my favorite ________ in school because I find it interesting and useful for communication.",
-                options: ["subject", "idea", "value", "poem"],
-                correct: 0,
-                explanation: "正确答案是 subject。句子意思是：英语是我在学校最喜欢的科目，因为我觉得它有趣且对交流有用。subject 表示'学科，科目'，符合语境。句子包含一个原因状语从句。"
-            }
-        ];
+        // 测试题数据 - 根据PDF内容整理
+        const quizData = {
+            day1: [
+                {
+                    question: "We should ______ the time we spend with our family.",
+                    options: ["value", "wear", "different", "write"],
+                    correct: 0,
+                    explanation: "value 表示'珍惜，重视'，符合句意。"
+                },
+                {
+                    question: "She always ______ a smile on her face.",
+                    options: ["values", "wears", "different", "writes"],
+                    correct: 1,
+                    explanation: "wear 在这里表示'带着，挂着'笑容。"
+                },
+                {
+                    question: "People from ______ cultures have different customs.",
+                    options: ["value", "wear", "different", "write"],
+                    correct: 2,
+                    explanation: "different 表示'不同的'，符合句意。"
+                },
+                {
+                    question: "She likes to ______ stories in her free time.",
+                    options: ["value", "wear", "different", "write"],
+                    correct: 3,
+                    explanation: "write 表示'写'，符合句意。"
+                },
+                {
+                    question: "It is ______ to protect the environment for future generations.",
+                    options: ["important", "plant", "poem", "law"],
+                    correct: 0,
+                    explanation: "important 表示'重要的'，符合句意。"
+                },
+                {
+                    question: "We need to ______ more trees to reduce air pollution.",
+                    options: ["important", "plant", "poem", "law"],
+                    correct: 1,
+                    explanation: "plant 表示'种植'，符合句意。"
+                },
+                {
+                    question: "He wrote a beautiful ______ about his hometown.",
+                    options: ["important", "plant", "poem", "law"],
+                    correct: 2,
+                    explanation: "poem 表示'诗'，符合句意。"
+                },
+                {
+                    question: "Everyone must obey the ______ to maintain social order.",
+                    options: ["important", "plant", "poem", "law"],
+                    correct: 3,
+                    explanation: "law 表示'法律'，符合句意。"
+                },
+                {
+                    question: "Don't ______ about the exam; you have prepared well.",
+                    options: ["worry", "wait", "international", "follow"],
+                    correct: 0,
+                    explanation: "worry 表示'担心'，符合句意。"
+                },
+                {
+                    question: "We had to ______ for an hour before the bus arrived.",
+                    options: ["worry", "wait", "international", "follow"],
+                    correct: 1,
+                    explanation: "wait 表示'等待'，符合句意。"
+                },
+                {
+                    question: "The Olympic Games is an ______ sports event.",
+                    options: ["worry", "wait", "international", "follow"],
+                    correct: 2,
+                    explanation: "international 表示'国际的'，符合句意。"
+                },
+                {
+                    question: "Please ______ the instructions carefully to complete the task.",
+                    options: ["worry", "wait", "international", "follow"],
+                    correct: 3,
+                    explanation: "follow 表示'遵循，遵守'，符合句意。"
+                },
+                {
+                    question: "She came up with a brilliant ______ to solve the problem.",
+                    options: ["idea", "enjoy", "planet", "subject"],
+                    correct: 0,
+                    explanation: "idea 表示'主意，想法'，符合句意。"
+                },
+                {
+                    question: "I really ______ reading books in my spare time.",
+                    options: ["idea", "enjoy", "planet", "subject"],
+                    correct: 1,
+                    explanation: "enjoy 表示'享受，喜欢'，符合句意。"
+                },
+                {
+                    question: "Earth is the only ______ known to support life.",
+                    options: ["idea", "enjoy", "planet", "subject"],
+                    correct: 2,
+                    explanation: "planet 表示'行星'，符合句意。"
+                }
+            ],
+            day2: [
+                {
+                    question: "They plan to ______ a new school in the community.",
+                    options: ["build", "throw", "stick", "wild"],
+                    correct: 0,
+                    explanation: "build 表示'建造'，符合句意。"
+                },
+                {
+                    question: "Please ______ the ball to me.",
+                    options: ["build", "throw", "stick", "wild"],
+                    correct: 1,
+                    explanation: "throw 表示'扔，投'，符合句意。"
+                },
+                {
+                    question: "He used a ______ to draw pictures in the sand.",
+                    options: ["build", "throw", "stick", "wild"],
+                    correct: 2,
+                    explanation: "stick 表示'棍子，枝条'，符合句意。"
+                },
+                {
+                    question: "We saw many ______ animals in the forest.",
+                    options: ["build", "throw", "stick", "wild"],
+                    correct: 3,
+                    explanation: "wild 表示'野生的'，符合句意。"
+                },
+                {
+                    question: "I haven't finished my homework ______.",
+                    options: ["yet", "museum", "another", "during"],
+                    correct: 0,
+                    explanation: "yet 表示'还，尚'，常用于否定句。"
+                },
+                {
+                    question: "We visited the art ______ last weekend.",
+                    options: ["yet", "museum", "another", "during"],
+                    correct: 1,
+                    explanation: "museum 表示'博物馆'，符合句意。"
+                },
+                {
+                    question: "Would you like ______ cup of tea?",
+                    options: ["yet", "museum", "another", "during"],
+                    correct: 2,
+                    explanation: "another 表示'另一个'，符合句意。"
+                },
+                {
+                    question: "______ the summer vacation, we traveled to the beach.",
+                    options: ["yet", "museum", "another", "during"],
+                    correct: 3,
+                    explanation: "during 表示'在...期间'，符合句意。"
+                },
+                {
+                    question: "I need to ______ my report by tomorrow.",
+                    options: ["finish", "last", "speed", "enough"],
+                    correct: 0,
+                    explanation: "finish 表示'完成'，符合句意。"
+                },
+                {
+                    question: "The movie ______ for two hours.",
+                    options: ["finish", "last", "speed", "enough"],
+                    correct: 1,
+                    explanation: "last 表示'持续'，符合句意。"
+                },
+                {
+                    question: "The car was traveling at a high ______.",
+                    options: ["finish", "last", "speed", "enough"],
+                    correct: 2,
+                    explanation: "speed 表示'速度'，符合句意。"
+                },
+                {
+                    question: "We have ______ food for everyone.",
+                    options: ["finish", "last", "speed", "enough"],
+                    correct: 3,
+                    explanation: "enough 表示'足够的'，符合句意。"
+                },
+                {
+                    question: "She takes good ______ of her younger brother.",
+                    options: ["care", "yard", "tie", "waste"],
+                    correct: 0,
+                    explanation: "care 表示'照顾'，符合句意。"
+                },
+                {
+                    question: "The children are playing in the ______.",
+                    options: ["care", "yard", "tie", "waste"],
+                    correct: 1,
+                    explanation: "yard 表示'院子'，符合句意。"
+                },
+                {
+                    question: "He wore a blue ______ to the interview.",
+                    options: ["care", "yard", "tie", "waste"],
+                    correct: 2,
+                    explanation: "tie 表示'领带'，符合句意。"
+                }
+            ],
+            day3: [
+                {
+                    question: "You can ______ any book you like.",
+                    options: ["choose", "scare", "dream", "cause"],
+                    correct: 0,
+                    explanation: "choose 表示'选择'，符合句意。"
+                },
+                {
+                    question: "The loud noise ______ the little girl.",
+                    options: ["choose", "scare", "dream", "cause"],
+                    correct: 1,
+                    explanation: "scare 表示'惊吓'，符合句意。"
+                },
+                {
+                    question: "I ______ of becoming a doctor one day.",
+                    options: ["choose", "scare", "dream", "cause"],
+                    correct: 2,
+                    explanation: "dream 表示'梦想'，符合句意。"
+                },
+                {
+                    question: "What was the ______ of the accident?",
+                    options: ["choose", "scare", "dream", "cause"],
+                    correct: 3,
+                    explanation: "cause 表示'原因'，符合句意。"
+                },
+                {
+                    question: "The ______ revolves around the Sun.",
+                    options: ["earth", "example", "danger", "produce"],
+                    correct: 0,
+                    explanation: "earth 表示'地球'，符合句意。"
+                },
+                {
+                    question: "Please give me an ______ of what you mean.",
+                    options: ["earth", "example", "danger", "produce"],
+                    correct: 1,
+                    explanation: "example 表示'例子'，符合句意。"
+                },
+                {
+                    question: "Swimming here is full of ______.",
+                    options: ["earth", "example", "danger", "produce"],
+                    correct: 2,
+                    explanation: "danger 表示'危险'，符合句意。"
+                },
+                {
+                    question: "This factory ______ electronic devices.",
+                    options: ["earth", "example", "danger", "produce"],
+                    correct: 3,
+                    explanation: "produce 表示'生产'，符合句意。"
+                },
+                {
+                    question: "I'm ______ of heights.",
+                    options: ["afraid", "information", "prove", "wealthy"],
+                    correct: 0,
+                    explanation: "afraid 表示'害怕'，符合句意。"
+                },
+                {
+                    question: "We need more ______ about this topic.",
+                    options: ["afraid", "information", "prove", "wealthy"],
+                    correct: 1,
+                    explanation: "information 表示'信息'，符合句意。"
+                },
+                {
+                    question: "Can you ______ that you're right?",
+                    options: ["afraid", "information", "prove", "wealthy"],
+                    correct: 2,
+                    explanation: "prove 表示'证明'，符合句意。"
+                },
+                {
+                    question: "He comes from a ______ family.",
+                    options: ["afraid", "information", "prove", "wealthy"],
+                    correct: 3,
+                    explanation: "wealthy 表示'富有的'，符合句意。"
+                },
+                {
+                    question: "I'm taking a computer ______ this semester.",
+                    options: ["course", "birth", "close", "national"],
+                    correct: 0,
+                    explanation: "course 表示'课程'，符合句意。"
+                },
+                {
+                    question: "The ______ of her baby was a happy moment.",
+                    options: ["course", "birth", "close", "national"],
+                    correct: 1,
+                    explanation: "birth 表示'出生'，符合句意。"
+                },
+                {
+                    question: "Please ______ the door when you leave.",
+                    options: ["course", "birth", "close", "national"],
+                    correct: 2,
+                    explanation: "close 表示'关闭'，符合句意。"
+                }
+            ],
+            day4: [
+                {
+                    question: "The book is ______ the two boxes.",
+                    options: ["between", "set", "study", "position"],
+                    correct: 0,
+                    explanation: "between 表示'在...之间'，符合句意。"
+                },
+                {
+                    question: "She ______ the table for dinner.",
+                    options: ["between", "set", "study", "position"],
+                    correct: 1,
+                    explanation: "set 表示'摆放，布置'，符合句意。"
+                },
+                {
+                    question: "I need to ______ for my exam tomorrow.",
+                    options: ["between", "set", "study", "position"],
+                    correct: 2,
+                    explanation: "study 表示'学习'，符合句意。"
+                },
+                {
+                    question: "What is your ______ in the company?",
+                    options: ["between", "set", "study", "position"],
+                    correct: 3,
+                    explanation: "position 表示'职位，位置'，符合句意。"
+                },
+                {
+                    question: "I am ______ to finish the work on time.",
+                    options: ["able", "interview", "angry", "develop"],
+                    correct: 0,
+                    explanation: "able 表示'能够'，符合句意。"
+                },
+                {
+                    question: "She has a job ______ next week.",
+                    options: ["able", "interview", "angry", "develop"],
+                    correct: 1,
+                    explanation: "interview 表示'面试'，符合句意。"
+                },
+                {
+                    question: "He was ______ when he heard the news.",
+                    options: ["able", "interview", "angry", "develop"],
+                    correct: 2,
+                    explanation: "angry 表示'生气的'，符合句意。"
+                },
+                {
+                    question: "The company plans to ______ new products.",
+                    options: ["able", "interview", "angry", "develop"],
+                    correct: 3,
+                    explanation: "develop 表示'开发'，符合句意。"
+                },
+                {
+                    question: "My grandparents live on a ______.",
+                    options: ["farm", "gift", "mouse", "allow"],
+                    correct: 0,
+                    explanation: "farm 表示'农场'，符合句意。"
+                },
+                {
+                    question: "She has a ______ for playing the piano.",
+                    options: ["farm", "gift", "mouse", "allow"],
+                    correct: 1,
+                    explanation: "gift 表示'天赋'，符合句意。"
+                },
+                {
+                    question: "The cat chased the ______.",
+                    options: ["farm", "gift", "mouse", "allow"],
+                    correct: 2,
+                    explanation: "mouse 表示'老鼠'，符合句意。"
+                },
+                {
+                    question: "My parents ______ me to go out with friends.",
+                    options: ["farm", "gift", "mouse", "allow"],
+                    correct: 3,
+                    explanation: "allow 表示'允许'，符合句意。"
+                },
+                {
+                    question: "Please ______ me to call my mother.",
+                    options: ["remind", "joke", "environment", "serve"],
+                    correct: 0,
+                    explanation: "remind 表示'提醒'，符合句意。"
+                },
+                {
+                    question: "He told a funny ______ at the party.",
+                    options: ["remind", "joke", "environment", "serve"],
+                    correct: 1,
+                    explanation: "joke 表示'笑话'，符合句意。"
+                },
+                {
+                    question: "We should protect our ______.",
+                    options: ["remind", "joke", "environment", "serve"],
+                    correct: 2,
+                    explanation: "environment 表示'环境'，符合句意。"
+                }
+            ],
+            day5: [
+                {
+                    question: "In ______ years, technology has developed rapidly.",
+                    options: ["recent", "trade", "goal", "include"],
+                    correct: 0,
+                    explanation: "recent 表示'近来的'，符合句意。"
+                },
+                {
+                    question: "International ______ is important for the economy.",
+                    options: ["recent", "trade", "goal", "include"],
+                    correct: 1,
+                    explanation: "trade 表示'贸易'，符合句意。"
+                },
+                {
+                    question: "My ______ is to become a doctor.",
+                    options: ["recent", "trade", "goal", "include"],
+                    correct: 2,
+                    explanation: "goal 表示'目标'，符合句意。"
+                },
+                {
+                    question: "The price ______ breakfast.",
+                    options: ["recent", "trade", "goal", "include"],
+                    correct: 3,
+                    explanation: "include 表示'包含'，符合句意。"
+                },
+                {
+                    question: "Can you ______ me how to use this app?",
+                    options: ["show", "spare", "dining", "festival"],
+                    correct: 0,
+                    explanation: "show 表示'展示，演示'，符合句意。"
+                },
+                {
+                    question: "Do you have any ______ time this weekend?",
+                    options: ["show", "spare", "dining", "festival"],
+                    correct: 1,
+                    explanation: "spare 表示'空闲的'，符合句意。"
+                },
+                {
+                    question: "The hotel has a ______ room for guests.",
+                    options: ["show", "spare", "dining", "festival"],
+                    correct: 2,
+                    explanation: "dining 表示'用餐的'，符合句意。"
+                },
+                {
+                    question: "The Spring ______ is the most important holiday in China.",
+                    options: ["show", "spare", "dining", "festival"],
+                    correct: 3,
+                    explanation: "festival 表示'节日'，符合句意。"
+                },
+                {
+                    question: "The doctor will ______ on the patient tomorrow.",
+                    options: ["operate", "review", "area", "desert"],
+                    correct: 0,
+                    explanation: "operate 表示'动手术'，符合句意。"
+                },
+                {
+                    question: "I need to ______ for the test.",
+                    options: ["operate", "review", "area", "desert"],
+                    correct: 1,
+                    explanation: "review 表示'复习'，符合句意。"
+                },
+                {
+                    question: "This ______ is known for its beautiful scenery.",
+                    options: ["operate", "review", "area", "desert"],
+                    correct: 2,
+                    explanation: "area 表示'地区'，符合句意。"
+                },
+                {
+                    question: "The Sahara is the largest ______ in the world.",
+                    options: ["operate", "review", "area", "desert"],
+                    correct: 3,
+                    explanation: "desert 表示'沙漠'，符合句意。"
+                },
+                {
+                    question: "She is a ______ student who always gets good grades.",
+                    options: ["smart", "smoke", "hurt", "agree"],
+                    correct: 0,
+                    explanation: "smart 表示'聪明的'，符合句意。"
+                },
+                {
+                    question: "______ is bad for your health.",
+                    options: ["smart", "smoke", "hurt", "agree"],
+                    correct: 1,
+                    explanation: "smoke 表示'吸烟'，符合句意。"
+                },
+                {
+                    question: "Be careful not to ______ yourself.",
+                    options: ["smart", "smoke", "hurt", "agree"],
+                    correct: 2,
+                    explanation: "hurt 表示'伤害'，符合句意。"
+                }
+            ],
+<!-- Day 6 题目 -->
+            day6: [
+                {
+        question: "The teacher suggested that we ______ the problem in another way.",
+        options: ["solve", "discuss", "avoid", "consider"],
+        correct: 0,
+        explanation: "suggest 后接宾语从句时，从句谓语常用 should do 或动词原形，此处 solve 意为'解决'。"
+                },
+                {
+        question: "It is important ______ the environment for future generations.",
+        options: ["protecting", "to protect", "protect", "protected"],
+        correct: 1,
+        explanation: "It is + adj. + to do 是常见句型，to protect 是不定式作主语。"
+                },
+                {
+        question: "The book ______ by a famous writer last year.",
+        options: ["writes", "wrote", "was written", "is written"],
+        correct: 2,
+        explanation: "被动语态，表示'书被写'，时间状语 last year 用一般过去时。"
+                },
+                {
+        question: "She is the only one ______ knows the truth.",
+        options: ["which", "who", "whom", "what"],
+        correct: 1,
+        explanation: "定语从句，先行词是 one，指人，用 who 引导。"
+                },
+                {
+        question: "______ beautiful the sunset is!",
+        options: ["What", "How", "Which", "Why"],
+        correct: 1,
+        explanation: "感叹句，修饰形容词 beautiful 用 How。"
+                },
+                {
+        question: "If it ______ tomorrow, we will cancel the picnic.",
+        options: ["rains", "will rain", "rained", "is raining"],
+        correct: 0,
+        explanation: "if 引导的条件状语从句，主句用将来时，从句用一般现在时。"
+                },
+                {
+        question: "He asked me ______ I had finished my homework.",
+        options: ["that", "if", "what", "which"],
+        correct: 1,
+        explanation: "宾语从句，表示'是否'，用 if 引导。"
+                },
+                {
+        question: "The movie was ______ exciting that we all wanted to watch it again.",
+        options: ["so", "such", "very", "too"],
+        correct: 0,
+        explanation: "so...that... 句型，so 修饰形容词 exciting。"
+                },
+                {
+        question: "She is used to ______ early in the morning.",
+        options: ["get up", "getting up", "got up", "gets up"],
+        correct: 1,
+        explanation: "be used to doing 表示'习惯于做某事'，to 是介词。"
+                },
+                {
+        question: "The boy ______ parents are doctors is my classmate.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 parents。"
+                 },
+                 {
+        question: "You had better ______ your coat. It's cold outside.",
+        options: ["take", "to take", "taking", "took"],
+        correct: 0,
+        explanation: "had better do sth. 是固定搭配，后接动词原形。"
+                },
+                {
+        question: "The students are busy ______ for the final exam.",
+        options: ["prepare", "to prepare", "preparing", "prepared"],
+        correct: 2,
+        explanation: "be busy doing sth. 是固定搭配，表示'忙于做某事'。"
+                },
+                {
+        question: "Not only my brother but also I ______ interested in playing basketball.",
+        options: ["am", "is", "are", "be"],
+        correct: 0,
+        explanation: "not only...but also... 连接主语时，谓语动词遵循'就近原则'，与 I 一致用 am。"
+                },
+                {
+        question: "The teacher told us that the earth ______ around the sun.",
+        options: ["moves", "moved", "has moved", "is moving"],
+        correct: 0,
+        explanation: "宾语从句中，表示客观真理用一般现在时。"
+                },
+                {
+        question: "He is too young ______ to school.",
+        options: ["to go", "going", "go", "goes"],
+        correct: 0,
+        explanation: "too...to... 结构，表示'太……而不能……'，后接动词原形。"
+                }
+            ],
 
-        // 当前卡片索引
+<!-- Day 7 题目 -->
+            day7: [
+                  {
+        question: "The new ______ in our city has a lot of interesting exhibitions.",
+        options: ["theatre", "museum", "library", "station"],
+        correct: 1,
+        explanation: "museum 意为'博物馆'，与 exhibitions 搭配合理。"
+                },
+                {
+        question: "She ______ to be asleep when her mother came in.",
+        options: ["pretended", "happened", "decided", "forgot"],
+        correct: 0,
+        explanation: "pretend to do 表示'假装做某事'，后接不定式。"
+                },
+                {
+        question: "The government is taking action ______ the pollution problem.",
+        options: ["solve", "solving", "to solve", "solved"],
+        correct: 2,
+        explanation: "不定式作目的状语，表示'为了解决问题'。"
+                },
+                {
+        question: "It is necessary ______ us to learn a foreign language.",
+        options: ["for", "to", "with", "on"],
+        correct: 0,
+        explanation: "It is + adj. + for sb. + to do sth. 是常见句型。"
+                },
+                {
+        question: "The book ______ I borrowed from the library is very interesting.",
+        options: ["who", "whom", "which", "whose"],
+        correct: 2,
+        explanation: "定语从句，which 指代物 the book，在从句中作宾语。"
+                },
+                {
+        question: "He was so tired ______ he fell asleep in class.",
+        options: ["that", "so", "because", "why"],
+        correct: 0,
+        explanation: "so...that... 引导结果状语从句，表示'如此……以至于……'。"
+                },
+                {
+        question: "The teacher asked ______ we had any questions.",
+        options: ["that", "if", "what", "which"],
+        correct: 1,
+        explanation: "宾语从句，表示'是否'，用 if 引导。"
+                },
+                {
+        question: "The children are looking forward to ______ the summer vacation.",
+        options: ["have", "having", "had", "has"],
+        correct: 1,
+        explanation: "look forward to doing 是固定搭配，to 是介词。"
+                },
+                {
+        question: "The movie is worth ______ twice.",
+        options: ["watch", "to watch", "watching", "watched"],
+        correct: 2,
+        explanation: "be worth doing 表示'值得做'，主动形式表被动含义。"
+                },
+                {
+        question: "She is the girl ______ voice sounds very sweet.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 voice。"
+                },
+                {
+        question: "I will call you as soon as I ______ to Beijing.",
+        options: ["get", "will get", "got", "am getting"],
+        correct: 0,
+        explanation: "as soon as 引导的时间状语从句，主句用将来时，从句用一般现在时。"
+                },
+                {
+        question: "He is used to ______ in the countryside.",
+        options: ["live", "living", "lived", "lives"],
+        correct: 1,
+        explanation: "be used to doing 表示'习惯于做某事'，to 是介词。"
+                },
+                {
+        question: "The teacher told us that light ______ faster than sound.",
+        options: ["travels", "traveled", "has traveled", "is traveling"],
+        correct: 0,
+        explanation: "宾语从句中，表示客观事实用一般现在时。"
+                },
+                {
+        question: "It is important for students ______ good learning habits.",
+        options: ["develop", "to develop", "developing", "developed"],
+        correct: 1,
+        explanation: "It is + adj. + for sb. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "The boy ______ father is a pilot wants to be a pilot too.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 father。"
+                }
+            ],
+
+<!-- Day 8 题目 -->
+            day8: [
+                {
+        question: "She made an ______ for being late.",
+        options: ["excuse", "example", "effort", "experience"],
+        correct: 0,
+        explanation: "excuse 意为'借口'，make an excuse 是固定搭配。"
+                },
+                {
+        question: "He failed ______ the exam although he studied hard.",
+        options: ["pass", "to pass", "passing", "passed"],
+        correct: 1,
+        explanation: "fail to do sth. 表示'未能做某事'，后接不定式。"
+                },
+                {
+        question: "The teacher introduced the new student ______ the class.",
+        options: ["to", "for", "with", "on"],
+        correct: 0,
+        explanation: "introduce sb. to sb. 是固定搭配，表示'把某人介绍给某人'。"
+                },
+                {
+        question: "It is not polite ______ at others.",
+        options: ["laugh", "to laugh", "laughing", "laughed"],
+        correct: 1,
+        explanation: "It is + adj. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "The computer ______ I bought last week doesn't work now.",
+        options: ["who", "whom", "which", "whose"],
+        correct: 2,
+        explanation: "定语从句，which 指代物 the computer，在从句中作宾语。"
+                },
+                {
+        question: "He was too excited ______ a word.",
+        options: ["say", "to say", "saying", "said"],
+        correct: 1,
+        explanation: "too...to... 结构，表示'太……而不能……'，后接动词原形。"
+                },
+                {
+        question: "The teacher asked me ______ I was interested in English.",
+        options: ["that", "if", "what", "which"],
+        correct: 1,
+        explanation: "宾语从句，表示'是否'，用 if 引导。"
+                },
+                {
+        question: "We are busy ______ for the coming sports meeting.",
+        options: ["prepare", "to prepare", "preparing", "prepared"],
+        correct: 2,
+        explanation: "be busy doing sth. 是固定搭配，表示'忙于做某事'。"
+                },
+                {
+        question: "The book is worth ______.",
+        options: ["read", "to read", "reading", "reads"],
+        correct: 2,
+        explanation: "be worth doing 表示'值得做'，主动形式表被动含义。"
+                },
+                {
+        question: "This is the house ______ I lived ten years ago.",
+        options: ["which", "that", "where", "what"],
+        correct: 2,
+        explanation: "定语从句，where 在从句中作地点状语，相当于 in which。"
+                },
+                {
+        question: "I will tell him the news as soon as he ______ back.",
+        options: ["comes", "will come", "came", "is coming"],
+        correct: 0,
+        explanation: "as soon as 引导的时间状语从句，主句用将来时，从句用一般现在时。"
+                },
+                {
+        question: "She is used to ______ early in the morning.",
+        options: ["get up", "getting up", "got up", "gets up"],
+        correct: 1,
+        explanation: "be used to doing 表示'习惯于做某事'，to 是介词。"
+                },
+                {
+        question: "The teacher told us that the moon ______ around the earth.",
+        options: ["moves", "moved", "has moved", "is moving"],
+        correct: 0,
+        explanation: "宾语从句中，表示客观真理用一般现在时。"
+                },
+                {
+        question: "It is important for us ______ the environment.",
+        options: ["protect", "to protect", "protecting", "protected"],
+        correct: 1,
+        explanation: "It is + adj. + for sb. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "The girl ______ mother is a teacher is my best friend.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 mother。"
+                }
+            ],
+
+<!-- Day 9 题目 -->
+            day9: [
+    {
+        question: "We should ______ our parents when they are old.",
+        options: ["respect", "expect", "inspect", "suspect"],
+        correct: 0,
+        explanation: "respect 意为'尊敬'，符合句意。"
+                },
+                {
+        question: "He is expected ______ the work on time.",
+        options: ["finish", "to finish", "finishing", "finished"],
+        correct: 1,
+        explanation: "be expected to do 表示'被期望做某事'，后接不定式。"
+                },
+                {
+        question: "The teacher explained the question ______ us clearly.",
+        options: ["to", "for", "with", "on"],
+        correct: 0,
+        explanation: "explain sth. to sb. 是固定搭配，表示'向某人解释某事'。"
+                },
+                {
+        question: "It is difficult ______ a foreign language well.",
+        options: ["learn", "to learn", "learning", "learned"],
+        correct: 1,
+        explanation: "It is + adj. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "This is the best movie ______ I have ever seen.",
+        options: ["which", "that", "what", "who"],
+        correct: 1,
+        explanation: "定语从句，先行词被最高级修饰时，关系代词用 that。"
+                },
+                {
+        question: "She was so happy ______ she couldn't say a word.",
+        options: ["that", "so", "because", "why"],
+        correct: 0,
+        explanation: "so...that... 引导结果状语从句，表示'如此……以至于……'。"
+                },
+                {
+        question: "I don't know ______ he will come or not.",
+        options: ["that", "if", "whether", "what"],
+        correct: 2,
+        explanation: "whether...or not 是固定搭配，表示'是否'。"
+                },
+                {
+        question: "We are looking forward to ______ from you soon.",
+        options: ["hear", "hearing", "heard", "hears"],
+        correct: 1,
+        explanation: "look forward to doing 是固定搭配，to 是介词。"
+                },
+                {
+        question: "The problem is too difficult ______.",
+        options: ["solve", "to solve", "solving", "solved"],
+        correct: 1,
+        explanation: "too...to... 结构，表示'太……而不能……'，后接动词原形。"
+                },
+                {
+        question: "This is the school ______ my mother works.",
+        options: ["which", "that", "where", "what"],
+        correct: 2,
+        explanation: "定语从句，where 在从句中作地点状语，相当于 in which。"
+                },
+                {
+        question: "I will send you an email as soon as I ______ in Shanghai.",
+        options: ["arrive", "will arrive", "arrived", "am arriving"],
+        correct: 0,
+        explanation: "as soon as 引导的时间状语从句，主句用将来时，从句用一般现在时。"
+                },
+                {
+        question: "He is used to ______ alone.",
+        options: ["live", "living", "lived", "lives"],
+        correct: 1,
+        explanation: "be used to doing 表示'习惯于做某事'，to 是介词。"
+                },
+                {
+        question: "The teacher told us that water ______ at 100 degrees Celsius.",
+        options: ["boils", "boiled", "has boiled", "is boiling"],
+        correct: 0,
+        explanation: "宾语从句中，表示客观事实用一般现在时。"
+                },
+                {
+        question: "It is necessary for students ______ homework on time.",
+        options: ["finish", "to finish", "finishing", "finished"],
+        correct: 1,
+        explanation: "It is + adj. + for sb. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "The boy ______ father is a doctor is my deskmate.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 father。"
+                }
+            ],
+
+<!-- Day 10 题目 -->
+            day10: [
+                    {
+        question: "The sun ______ in the east every day.",
+        options: ["rises", "rose", "has risen", "is rising"],
+        correct: 0,
+        explanation: "表示自然现象用一般现在时，rise 意为'升起'。"
+                },
+                {
+        question: "He is too young ______ to school alone.",
+        options: ["go", "to go", "going", "goes"],
+        correct: 1,
+        explanation: "too...to... 结构，表示'太……而不能……'，后接动词原形。"
+                },
+                {
+        question: "The teacher described the picture ______ us in detail.",
+        options: ["to", "for", "with", "on"],
+        correct: 0,
+        explanation: "describe sth. to sb. 是固定搭配，表示'向某人描述某事'。"
+                },
+                {
+        question: "It is easy ______ this math problem.",
+        options: ["solve", "to solve", "solving", "solved"],
+        correct: 1,
+        explanation: "It is + adj. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "This is the most interesting book ______ I have ever read.",
+        options: ["which", "that", "what", "who"],
+        correct: 1,
+        explanation: "定语从句，先行词被最高级修饰时，关系代词用 that。"
+                },
+                {
+        question: "She was so tired ______ she fell asleep immediately.",
+        options: ["that", "so", "because", "why"],
+        correct: 0,
+        explanation: "so...that... 引导结果状语从句，表示'如此……以至于……'。"
+                },
+                {
+        question: "I wonder ______ he will come to the party.",
+        options: ["that", "if", "what", "which"],
+        correct: 1,
+        explanation: "宾语从句，表示'是否'，用 if 引导。"
+                },
+                {
+        question: "We are excited about ______ to the beach next week.",
+        options: ["go", "going", "went", "goes"],
+        correct: 1,
+        explanation: "be excited about doing 是固定搭配，about 是介词。"
+                },
+                {
+        question: "The box is too heavy for me ______.",
+        options: ["carry", "to carry", "carrying", "carried"],
+        correct: 1,
+        explanation: "too...to... 结构，表示'太……而不能……'，后接动词原形。"
+                 },
+                {
+        question: "This is the room ______ we had the meeting yesterday.",
+        options: ["which", "that", "where", "what"],
+        correct: 2,
+        explanation: "定语从句，where 在从句中作地点状语，相当于 in which。"
+                },
+                {
+        question: "I will call you as soon as I ______ the airport.",
+        options: ["reach", "will reach", "reached", "am reaching"],
+        correct: 0,
+        explanation: "as soon as 引导的时间状语从句，主句用将来时，从句用一般现在时。"
+                },
+                {
+        question: "She is used to ______ in a big city.",
+        options: ["live", "living", "lived", "lives"],
+        correct: 1,
+        explanation: "be used to doing 表示'习惯于做某事'，to 是介词。"
+                },
+                {
+        question: "The teacher told us that the sun ______ in the east.",
+        options: ["rises", "rose", "has risen", "is rising"],
+        correct: 0,
+        explanation: "宾语从句中，表示客观事实用一般现在时。"
+                },
+                {
+        question: "It is important for us ______ English every day.",
+        options: ["practise", "to practise", "practising", "practised"],
+        correct: 1,
+        explanation: "It is + adj. + for sb. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "The girl ______ brother is my classmate is very friendly.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 brother。"
+                }
+            ],
+
+<!-- Day 11 题目 -->
+            day11: [
+                {
+        question: "The teacher shouted ______ the students to be quiet.",
+        options: ["at", "to", "for", "with"],
+        correct: 0,
+        explanation: "shout at sb. 表示'对某人大喊'，含有责备之意。"
+                },
+                {
+        question: "He is expected ______ the first prize in the competition.",
+        options: ["win", "to win", "winning", "won"],
+        correct: 1,
+        explanation: "be expected to do 表示'被期望做某事'，后接不定式。"
+                },
+                {
+        question: "The teacher explained the rules ______ the new students.",
+        options: ["to", "for", "with", "on"],
+        correct: 0,
+        explanation: "explain sth. to sb. 是固定搭配，表示'向某人解释某事'。"
+                },
+                {
+        question: "It is necessary ______ the rules.",
+        options: ["obey", "to obey", "obeying", "obeyed"],
+        correct: 1,
+        explanation: "It is + adj. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "This is the most beautiful place ______ I have ever been to.",
+        options: ["which", "that", "what", "who"],
+        correct: 1,
+        explanation: "定语从句，先行词被最高级修饰时，关系代词用 that。"
+                },
+                {
+        question: "She was so excited ______ she couldn't sleep.",
+        options: ["that", "so", "because", "why"],
+        correct: 0,
+        explanation: "so...that... 引导结果状语从句，表示'如此……以至于……'。"
+                },
+                {
+        question: "I don't know ______ he is telling the truth.",
+        options: ["that", "if", "what", "which"],
+        correct: 1,
+        explanation: "宾语从句，表示'是否'，用 if 引导。"
+                },
+                {
+        question: "We are tired of ______ the same food every day.",
+        options: ["eat", "eating", "ate", "eats"],
+        correct: 1,
+        explanation: "be tired of doing 是固定搭配，表示'厌倦做某事'。"
+                },
+                {
+        question: "The water is too dirty ______.",
+        options: ["drink", "to drink", "drinking", "drunk"],
+        correct: 1,
+        explanation: "too...to... 结构，表示'太……而不能……'，后接动词原形。"
+                },
+                {
+        question: "This is the factory ______ my father works.",
+        options: ["which", "that", "where", "what"],
+        correct: 2,
+        explanation: "定语从句，where 在从句中作地点状语，相当于 in which。"
+                },
+                {
+        question: "I will tell him the news when he ______ back.",
+        options: ["comes", "will come", "came", "is coming"],
+        correct: 0,
+        explanation: "when 引导的时间状语从句，主句用将来时，从句用一般现在时。"
+                },
+                {
+        question: "He is used to ______ up early.",
+        options: ["get", "getting", "got", "gets"],
+        correct: 1,
+        explanation: "be used to doing 表示'习惯于做某事'，to 是介词。"
+                },
+                {
+        question: "The teacher told us that the earth ______ round.",
+        options: ["is", "was", "has been", "is being"],
+        correct: 0,
+        explanation: "宾语从句中，表示客观事实用一般现在时。"
+                },
+                {
+        question: "It is important for us ______ enough sleep.",
+        options: ["have", "to have", "having", "had"],
+        correct: 1,
+        explanation: "It is + adj. + for sb. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "The boy ______ sister is a singer is very proud.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 sister。"
+                }
+            ],
+
+<!-- Day 12 题目 -->
+            day12: [
+                {
+        question: "The weather ______ our plan for a picnic.",
+        options: ["affected", "effected", "infected", "defected"],
+        correct: 0,
+        explanation: "affect 意为'影响'，是动词。"
+                },
+                {
+        question: "He is supposed ______ on time for the meeting.",
+        options: ["arrive", "to arrive", "arriving", "arrived"],
+        correct: 1,
+        explanation: "be supposed to do 表示'应该做某事'，后接不定式。"
+                },
+                {
+        question: "The teacher introduced the new method ______ the students.",
+        options: ["to", "for", "with", "on"],
+        correct: 0,
+        explanation: "introduce sth. to sb. 是固定搭配，表示'向某人介绍某事'。"
+                },
+                {
+        question: "It is possible ______ the work today.",
+        options: ["finish", "to finish", "finishing", "finished"],
+        correct: 1,
+        explanation: "It is + adj. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "This is the most difficult problem ______ I have ever faced.",
+        options: ["which", "that", "what", "who"],
+        correct: 1,
+        explanation: "定语从句，先行词被最高级修饰时，关系代词用 that。"
+                },
+                {
+        question: "She was so nervous ______ she couldn't speak.",
+        options: ["that", "so", "because", "why"],
+        correct: 0,
+        explanation: "so...that... 引导结果状语从句，表示'如此……以至于……'。"
+                },
+                {
+        question: "I am not sure ______ he will agree with us.",
+        options: ["that", "if", "what", "which"],
+        correct: 1,
+        explanation: "宾语从句，表示'是否'，用 if 引导。"
+                },
+                {
+        question: "We are interested in ______ English movies.",
+        options: ["watch", "watching", "watched", "watches"],
+        correct: 1,
+        explanation: "be interested in doing 是固定搭配，表示'对做某事感兴趣'。"
+                },
+                {
+        question: "The room is too small ______ so many people.",
+        options: ["hold", "to hold", "holding", "held"],
+        correct: 1,
+        explanation: "too...to... 结构，表示'太……而不能……'，后接动词原形。"
+                },
+                {
+        question: "This is the village ______ I was born.",
+        options: ["which", "that", "where", "what"],
+        correct: 2,
+        explanation: "定语从句，where 在从句中作地点状语，相当于 in which。"
+                },
+                {
+        question: "I will wait here until he ______ back.",
+        options: ["comes", "will come", "came", "is coming"],
+        correct: 0,
+        explanation: "until 引导的时间状语从句，主句用将来时，从句用一般现在时。"
+                },
+                {
+        question: "She is used to ______ in a quiet place.",
+        options: ["study", "studying", "studied", "studies"],
+        correct: 1,
+        explanation: "be used to doing 表示'习惯于做某事'，to 是介词。"
+                },
+                {
+        question: "The teacher told us that practice ______ perfect.",
+        options: ["makes", "made", "has made", "is making"],
+        correct: 0,
+        explanation: "宾语从句中，表示谚语用一般现在时。"
+                },
+                {
+        question: "It is necessary for us ______ regularly.",
+        options: ["exercise", "to exercise", "exercising", "exercised"],
+        correct: 1,
+        explanation: "It is + adj. + for sb. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "The woman ______ daughter is a doctor lives next door.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 daughter。"
+                }
+            ],
+
+<!-- Day 13 题目 -->
+            day13: [
+                {
+        question: "It doesn't ______ if you are late.",
+        options: ["matter", "care", "mind", "important"],
+        correct: 0,
+        explanation: "matter 意为'要紧，有关系'，常用于否定句和疑问句。"
+                },
+                {
+        question: "He is likely ______ the first place in the contest.",
+        options: ["win", "to win", "winning", "won"],
+        correct: 1,
+        explanation: "be likely to do 表示'可能做某事'，后接不定式。"
+                },
+                {
+        question: "The teacher explained the meaning ______ the word.",
+        options: ["of", "for", "with", "on"],
+        correct: 0,
+        explanation: "the meaning of... 是固定搭配，表示'……的意思'。"
+                },
+                {
+        question: "It is easy ______ this question.",
+        options: ["answer", "to answer", "answering", "answered"],
+        correct: 1,
+        explanation: "It is + adj. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "This is the best novel ______ I have ever read.",
+        options: ["which", "that", "what", "who"],
+        correct: 1,
+        explanation: "定语从句，先行词被最高级修饰时，关系代词用 that。"
+                },
+                {
+        question: "She was so sad ______ she couldn't stop crying.",
+        options: ["that", "so", "because", "why"],
+        correct: 0,
+        explanation: "so...that... 引导结果状语从句，表示'如此……以至于……'。"
+                },
+                {
+        question: "I am not certain ______ he will come.",
+        options: ["that", "if", "what", "which"],
+        correct: 1,
+        explanation: "宾语从句，表示'是否'，用 if 引导。"
+                },
+                {
+        question: "We are proud of ______ the competition.",
+        options: ["win", "winning", "won", "wins"],
+        correct: 1,
+        explanation: "be proud of doing 是固定搭配，表示'为做某事而自豪'。"
+                },
+                {
+        question: "The problem is too complicated ______.",
+        options: ["solve", "to solve", "solving", "solved"],
+        correct: 1,
+        explanation: "too...to... 结构，表示'太……而不能……'，后接动词原形。"
+                },
+                {
+        question: "This is the hotel ______ we stayed last year.",
+        options: ["which", "that", "where", "what"],
+        correct: 2,
+        explanation: "定语从句，where 在从句中作地点状语，相当于 in which。"
+                },
+                {
+        question: "I will stay here until she ______ back.",
+        options: ["comes", "will come", "came", "is coming"],
+        correct: 0,
+        explanation: "until 引导的时间状语从句，主句用将来时，从句用一般现在时。"
+                },
+                {
+        question: "He is used to ______ cold weather.",
+        options: ["live", "living", "lived", "lives"],
+        correct: 1,
+        explanation: "be used to doing 表示'习惯于做某事'，to 是介词。"
+                },
+                {
+        question: "The teacher told us that knowledge ______ power.",
+        options: ["is", "was", "has been", "is being"],
+        correct: 0,
+        explanation: "宾语从句中，表示谚语用一般现在时。"
+                },
+                {
+        question: "It is important for us ______ honest.",
+        options: ["be", "to be", "being", "been"],
+        correct: 1,
+        explanation: "It is + adj. + for sb. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "The man ______ son is a famous actor is our neighbor.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 son。"
+                }
+            ],
+
+<!-- Day 14 题目 -->
+            day14: [
+                {
+        question: "The book will be ______ next month.",
+        options: ["published", "printed", "written", "read"],
+        correct: 0,
+        explanation: "publish 意为'出版'，符合句意。"
+                },
+                {
+        question: "He is required ______ a report by Friday.",
+        options: ["write", "to write", "writing", "wrote"],
+        correct: 1,
+        explanation: "be required to do 表示'被要求做某事'，后接不定式。"
+                },
+                {
+        question: "The teacher explained the importance ______ learning English.",
+        options: ["of", "for", "with", "on"],
+        correct: 0,
+        explanation: "the importance of... 是固定搭配，表示'……的重要性'。"
+                },
+                {
+        question: "It is necessary ______ hard.",
+        options: ["work", "to work", "working", "worked"],
+        correct: 1,
+        explanation: "It is + adj. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "This is the most exciting game ______ I have ever watched.",
+        options: ["which", "that", "what", "who"],
+        correct: 1,
+        explanation: "定语从句，先行词被最高级修饰时，关系代词用 that。"
+                },
+                {
+        question: "She was so surprised ______ she couldn't believe her eyes.",
+        options: ["that", "so", "because", "why"],
+        correct: 0,
+        explanation: "so...that... 引导结果状语从句，表示'如此……以至于……'。"
+                },
+                {
+        question: "I don't know ______ he is right or not.",
+        options: ["that", "if", "whether", "what"],
+        correct: 2,
+        explanation: "whether...or not 是固定搭配，表示'是否'。"
+                },
+                {
+        question: "We are good at ______ English.",
+        options: ["speak", "speaking", "spoke", "speaks"],
+        correct: 1,
+        explanation: "be good at doing 是固定搭配，表示'擅长做某事'。"
+                },
+                {
+        question: "The stone is too heavy for me ______.",
+        options: ["lift", "to lift", "lifting", "lifted"],
+        correct: 1,
+        explanation: "too...to... 结构，表示'太……而不能……'，后接动词原形。"
+                },
+                {
+        question: "This is the park ______ we often play football.",
+        options: ["which", "that", "where", "what"],
+        correct: 2,
+        explanation: "定语从句，where 在从句中作地点状语，相当于 in which。"
+                },
+                {
+        question: "I will leave after he ______.",
+        options: ["arrives", "will arrive", "arrived", "is arriving"],
+        correct: 0,
+        explanation: "after 引导的时间状语从句，主句用将来时，从句用一般现在时。"
+                },
+                {
+        question: "She is used to ______ a lot of vegetables.",
+        options: ["eat", "eating", "ate", "eats"],
+        correct: 1,
+        explanation: "be used to doing 表示'习惯于做某事'，to 是介词。"
+                },
+                {
+        question: "The teacher told us that time ______ wait for no man.",
+        options: ["waits", "waited", "has waited", "is waiting"],
+        correct: 0,
+        explanation: "宾语从句中，表示谚语用一般现在时。"
+                },
+                {
+        question: "It is important for us ______ our dreams.",
+        options: ["follow", "to follow", "following", "followed"],
+        correct: 1,
+        explanation: "It is + adj. + for sb. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "The student ______ father is a policeman is very brave.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 father。"
+                }
+            ],
+
+<!-- Day 15 题目 -->
+            day15: [
+                {
+        question: "The company will ______ a new product next week.",
+        options: ["release", "relieve", "relate", "relax"],
+        correct: 0,
+        explanation: "release 意为'发布，发行'，符合句意。"
+                },
+                {
+        question: "He is allowed ______ out with his friends.",
+        options: ["go", "to go", "going", "went"],
+        correct: 1,
+        explanation: "be allowed to do 表示'被允许做某事'，后接不定式。"
+                },
+                {
+        question: "The teacher explained the reason ______ being late.",
+        options: ["for", "of", "with", "on"],
+        correct: 0,
+        explanation: "the reason for... 是固定搭配，表示'……的原因'。"
+                },
+                {
+        question: "It is important ______ on time.",
+        options: ["arrive", "to arrive", "arriving", "arrived"],
+        correct: 1,
+        explanation: "It is + adj. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "This is the most interesting story ______ I have ever heard.",
+        options: ["which", "that", "what", "who"],
+        correct: 1,
+        explanation: "定语从句，先行词被最高级修饰时，关系代词用 that。"
+                },
+                {
+        question: "She was so angry ______ she left without saying goodbye.",
+        options: ["that", "so", "because", "why"],
+        correct: 0,
+        explanation: "so...that... 引导结果状语从句，表示'如此……以至于……'。"
+                },
+                {
+        question: "I am not sure ______ he can help us.",
+        options: ["that", "if", "what", "which"],
+        correct: 1,
+        explanation: "宾语从句，表示'是否'，用 if 引导。"
+                },
+                {
+        question: "We are fond of ______ music.",
+        options: ["listen to", "listening to", "listened to", "listens to"],
+        correct: 1,
+        explanation: "be fond of doing 是固定搭配，表示'喜欢做某事'。"
+                },
+                {
+        question: "The mountain is too high for us ______.",
+        options: ["climb", "to climb", "climbing", "climbed"],
+        correct: 1,
+        explanation: "too...to... 结构，表示'太……而不能……'，后接动词原形。"
+                },
+                {
+        question: "This is the city ______ I grew up.",
+        options: ["which", "that", "where", "what"],
+        correct: 2,
+        explanation: "定语从句，where 在从句中作地点状语，相当于 in which。"
+                },
+                {
+        question: "I will start cooking when my mother ______ home.",
+        options: ["comes", "will come", "came", "is coming"],
+        correct: 0,
+        explanation: "when 引导的时间状语从句，主句用将来时，从句用一般现在时。"
+                },
+                {
+        question: "He is used to ______ in a noisy environment.",
+        options: ["work", "working", "worked", "works"],
+        correct: 1,
+        explanation: "be used to doing 表示'习惯于做某事'，to 是介词。"
+                },
+                {
+        question: "The teacher told us that failure ______ the mother of success.",
+        options: ["is", "was", "has been", "is being"],
+        correct: 0,
+        explanation: "宾语从句中，表示谚语用一般现在时。"
+                },
+                {
+        question: "It is necessary for us ______ from our mistakes.",
+        options: ["learn", "to learn", "learning", "learned"],
+        correct: 1,
+        explanation: "It is + adj. + for sb. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "The girl ______ mother is a teacher is very smart.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 mother。"
+                }
+            ],
+
+<!-- Day 16 题目 -->
+            day16: [
+                {
+        question: "The government decided to ______ the old policy.",
+        options: ["change", "charge", "chance", "challenge"],
+        correct: 0,
+        explanation: "change 意为'改变'，符合句意。"
+                },
+                {
+        question: "He is advised ______ more exercise.",
+        options: ["take", "to take", "taking", "took"],
+        correct: 1,
+        explanation: "be advised to do 表示'被建议做某事'，后接不定式。"
+                },
+                {
+        question: "The teacher explained the difference ______ the two words.",
+        options: ["between", "among", "with", "for"],
+        correct: 0,
+        explanation: "the difference between... 是固定搭配，表示'……之间的区别'。"
+                },
+                {
+        question: "It is difficult ______ a foreign language.",
+        options: ["master", "to master", "mastering", "mastered"],
+        correct: 1,
+        explanation: "It is + adj. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "This is the most beautiful song ______ I have ever heard.",
+        options: ["which", "that", "what", "who"],
+        correct: 1,
+        explanation: "定语从句，先行词被最高级修饰时，关系代词用 that。"
+                },
+                {
+        question: "She was so frightened ______ she couldn't move.",
+        options: ["that", "so", "because", "why"],
+        correct: 0,
+        explanation: "so...that... 引导结果状语从句，表示'如此……以至于……'。"
+                },
+                {
+        question: "I don't know ______ he has finished the work.",
+        options: ["that", "if", "what", "which"],
+        correct: 1,
+        explanation: "宾语从句，表示'是否'，用 if 引导。"
+                },
+                {
+        question: "We are capable of ______ the task.",
+        options: ["complete", "completing", "completed", "completes"],
+        correct: 1,
+        explanation: "be capable of doing 是固定搭配，表示'有能力做某事'。"
+                },
+                {
+        question: "The river is too wide for us ______.",
+        options: ["cross", "to cross", "crossing", "crossed"],
+        correct: 1,
+        explanation: "too...to... 结构，表示'太……而不能……'，后接动词原形。"
+                },
+                {
+        question: "This is the house ______ we lived last year.",
+        options: ["which", "that", "where", "what"],
+        correct: 2,
+        explanation: "定语从句，where 在从句中作地点状语，相当于 in which。"
+                },
+                {
+        question: "I will finish my homework before my father ______ back.",
+        options: ["comes", "will come", "came", "is coming"],
+        correct: 0,
+        explanation: "before 引导的时间状语从句，主句用将来时，从句用一般现在时。"
+                },
+                {
+        question: "She is used to ______ alone.",
+        options: ["travel", "traveling", "traveled", "travels"],
+        correct: 1,
+        explanation: "be used to doing 表示'习惯于做某事'，to 是介词。"
+                },
+                {
+        question: "The teacher told us that where there is a will, there ______ a way.",
+        options: ["is", "was", "has been", "is being"],
+        correct: 0,
+        explanation: "宾语从句中，表示谚语用一般现在时。"
+                },
+                {
+        question: "It is important for us ______ our goals.",
+        options: ["achieve", "to achieve", "achieving", "achieved"],
+        correct: 1,
+        explanation: "It is + adj. + for sb. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "The boy ______ parents are teachers studies very hard.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 parents。"
+                }
+            ],
+
+<!-- Day 17 题目 -->
+            day17: [
+                {
+        question: "The company plans to ______ its business to other countries.",
+        options: ["expand", "expend", "extend", "expect"],
+        correct: 0,
+        explanation: "expand 意为'扩展，扩大'，符合句意。"
+                },
+                {
+        question: "He is encouraged ______ his dreams.",
+        options: ["follow", "to follow", "following", "followed"],
+        correct: 1,
+        explanation: "be encouraged to do 表示'被鼓励做某事'，后接不定式。"
+                },
+                {
+        question: "The teacher explained the advantage ______ this method.",
+        options: ["of", "for", "with", "on"],
+        correct: 0,
+        explanation: "the advantage of... 是固定搭配，表示'……的优点'。"
+                },
+                {
+        question: "It is easy ______ this computer.",
+        options: ["operate", "to operate", "operating", "operated"],
+        correct: 1,
+        explanation: "It is + adj. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "This is the most delicious food ______ I have ever eaten.",
+        options: ["which", "that", "what", "who"],
+        correct: 1,
+        explanation: "定语从句，先行词被最高级修饰时，关系代词用 that。"
+                },
+                {
+        question: "She was so disappointed ______ she couldn't say anything.",
+        options: ["that", "so", "because", "why"],
+        correct: 0,
+        explanation: "so...that... 引导结果状语从句，表示'如此……以至于……'。"
+                },
+                {
+        question: "I am not sure ______ he will accept our invitation.",
+        options: ["that", "if", "what", "which"],
+        correct: 1,
+        explanation: "宾语从句，表示'是否'，用 if 引导。"
+                },
+                {
+        question: "We are confident of ______ the match.",
+        options: ["win", "winning", "won", "wins"],
+        correct: 1,
+        explanation: "be confident of doing 是固定搭配，表示'对做某事有信心'。"
+                },
+                {
+        question: "The box is too heavy for the child ______.",
+        options: ["carry", "to carry", "carrying", "carried"],
+        correct: 1,
+        explanation: "too...to... 结构，表示'太……而不能……'，后接动词原形。"
+                },
+                {
+        question: "This is the school ______ I studied ten years ago.",
+        options: ["which", "that", "where", "what"],
+        correct: 2,
+        explanation: "定语从句，where 在从句中作地点状语，相当于 in which。"
+                },
+                {
+        question: "I will wait here until the rain ______.",
+        options: ["stops", "will stop", "stopped", "is stopping"],
+        correct: 0,
+        explanation: "until 引导的时间状语从句，主句用将来时，从句用一般现在时。"
+                },
+                {
+        question: "He is used to ______ in a big city.",
+        options: ["live", "living", "lived", "lives"],
+        correct: 1,
+        explanation: "be used to doing 表示'习惯于做某事'，to 是介词。"
+                },
+                {
+        question: "The teacher told us that actions ______ louder than words.",
+        options: ["speak", "spoke", "have spoken", "are speaking"],
+        correct: 0,
+        explanation: "宾语从句中，表示谚语用一般现在时。"
+                },
+                {
+        question: "It is necessary for us ______ our time wisely.",
+        options: ["use", "to use", "using", "used"],
+        correct: 1,
+        explanation: "It is + adj. + for sb. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "The woman ______ husband is a doctor is very kind.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 husband。"
+                }
+            ],
+
+<!-- Day 18 题目 -->
+            day18: [
+                {
+        question: "The company decided to ______ the meeting until next week.",
+        options: ["postpone", "post", "pose", "position"],
+        correct: 0,
+        explanation: "postpone 意为'推迟'，符合句意。"
+                },
+                {
+        question: "He is forbidden ______ here.",
+        options: ["smoke", "to smoke", "smoking", "smoked"],
+        correct: 1,
+        explanation: "be forbidden to do 表示'被禁止做某事'，后接不定式。"
+                },
+                {
+        question: "The teacher explained the disadvantage ______ this method.",
+        options: ["of", "for", "with", "on"],
+        correct: 0,
+        explanation: "the disadvantage of... 是固定搭配，表示'……的缺点'。"
+                },
+                {
+        question: "It is important ______ carefully.",
+        options: ["think", "to think", "thinking", "thought"],
+        correct: 1,
+        explanation: "It is + adj. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "This is the most expensive car ______ I have ever seen.",
+        options: ["which", "that", "what", "who"],
+        correct: 1,
+        explanation: "定语从句，先行词被最高级修饰时，关系代词用 that。"
+                },
+                {
+        question: "She was so worried ______ she couldn't sleep.",
+        options: ["that", "so", "because", "why"],
+        correct: 0,
+        explanation: "so...that... 引导结果状语从句，表示'如此……以至于……'。"
+                },
+                {
+        question: "I am not certain ______ he will come to help us.",
+        options: ["that", "if", "what", "which"],
+        correct: 1,
+        explanation: "宾语从句，表示'是否'，用 if 引导。"
+                },
+                {
+        question: "We are afraid of ______ in the exam.",
+        options: ["fail", "failing", "failed", "fails"],
+        correct: 1,
+        explanation: "be afraid of doing 是固定搭配，表示'害怕做某事'。"
+                },
+                {
+        question: "The wall is too high for the children ______.",
+        options: ["climb", "to climb", "climbing", "climbed"],
+        correct: 1,
+        explanation: "too...to... 结构，表示'太……而不能……'，后接动词原形。"
+                },
+                {
+        question: "This is the library ______ we often read books.",
+        options: ["which", "that", "where", "what"],
+        correct: 2,
+        explanation: "定语从句，where 在从句中作地点状语，相当于 in which。"
+                },
+                {
+        question: "I will leave before it ______ dark.",
+        options: ["gets", "will get", "got", "is getting"],
+        correct: 0,
+        explanation: "before 引导的时间状语从句，主句用将来时，从句用一般现在时。"
+                },
+                {
+        question: "She is used to ______ in a cold climate.",
+        options: ["live", "living", "lived", "lives"],
+        correct: 1,
+        explanation: "be used to doing 表示'习惯于做某事'，to 是介词。"
+                },
+                {
+        question: "The teacher told us that honesty ______ the best policy.",
+        options: ["is", "was", "has been", "is being"],
+        correct: 0,
+        explanation: "宾语从句中，表示谚语用一般现在时。"
+                },
+                {
+        question: "It is necessary for us ______ our promises.",
+        options: ["keep", "to keep", "keeping", "kept"],
+        correct: 1,
+        explanation: "It is + adj. + for sb. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "The man ______ daughter is a singer is very proud.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 daughter。"
+                }
+            ],
+
+<!-- Day 19 题目 -->
+            day19: [
+                {
+        question: "The government will ______ new laws to protect the environment.",
+        options: ["introduce", "intrude", "invade", "invent"],
+        correct: 0,
+        explanation: "introduce 意为'引入，推行'，符合句意。"
+                },
+                {
+        question: "He is permitted ______ the car.",
+        options: ["drive", "to drive", "driving", "drove"],
+        correct: 1,
+        explanation: "be permitted to do 表示'被允许做某事'，后接不定式。"
+                },
+                {
+        question: "The teacher explained the cause ______ the problem.",
+        options: ["of", "for", "with", "on"],
+        correct: 0,
+        explanation: "the cause of... 是固定搭配，表示'……的原因'。"
+                    },
+                {
+        question: "It is easy ______ this question.",
+        options: ["answer", "to answer", "answering", "answered"],
+        correct: 1,
+        explanation: "It is + adj. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "This is the most wonderful place ______ I have ever visited.",
+        options: ["which", "that", "what", "who"],
+        correct: 1,
+        explanation: "定语从句，先行词被最高级修饰时，关系代词用 that。"
+                },
+                {
+        question: "She was so excited ______ she jumped up and down.",
+        options: ["that", "so", "because", "why"],
+        correct: 0,
+        explanation: "so...that... 引导结果状语从句，表示'如此……以至于……'。"
+                },
+                {
+        question: "I am not sure ______ he can solve the problem.",
+        options: ["that", "if", "what", "which"],
+        correct: 1,
+        explanation: "宾语从句，表示'是否'，用 if 引导。"
+                },
+                {
+        question: "We are tired of ______ the same thing every day.",
+        options: ["do", "doing", "did", "does"],
+        correct: 1,
+        explanation: "be tired of doing 是固定搭配，表示'厌倦做某事'。"
+                },
+                {
+        question: "The road is too narrow for two cars ______.",
+        options: ["pass", "to pass", "passing", "passed"],
+        correct: 1,
+        explanation: "too...to... 结构，表示'太……而不能……'，后接动词原形。"
+                },
+                {
+        question: "This is the restaurant ______ we had dinner yesterday.",
+        options: ["which", "that", "where", "what"],
+        correct: 2,
+        explanation: "定语从句，where 在从句中作地点状语，相当于 in which。"
+                },
+                {
+        question: "I will call you when I ______ home.",
+        options: ["get", "will get", "got", "am getting"],
+        correct: 0,
+        explanation: "when 引导的时间状语从句，主句用将来时，从句用一般现在时。"
+                },
+                {
+        question: "He is used to ______ in a small town.",
+        options: ["live", "living", "lived", "lives"],
+        correct: 1,
+        explanation: "be used to doing 表示'习惯于做某事'，to 是介词。"
+                },
+                {
+        question: "The teacher told us that Rome ______ not built in a day.",
+        options: ["was", "is", "has been", "is being"],
+        correct: 1,
+        explanation: "宾语从句中，表示谚语用一般现在时。"
+                },
+                {
+        question: "It is important for us ______ our health.",
+        options: ["take care of", "to take care of", "taking care of", "took care of"],
+        correct: 1,
+        explanation: "It is + adj. + for sb. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "The student ______ parents are farmers works very hard.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 parents。"
+                }
+            ],
+
+<!-- Day 20 题目 -->
+            day20: [
+                {
+        question: "The company will ______ a new system next month.",
+        options: ["implement", "imply", "import", "impress"],
+        correct: 0,
+        explanation: "implement 意为'实施，执行'，符合句意。"
+                },
+                {
+        question: "He is invited ______ to the party.",
+        options: ["go", "to go", "going", "went"],
+        correct: 1,
+        explanation: "be invited to do 表示'被邀请做某事'，后接不定式。"
+                },
+                {
+        question: "The teacher explained the effect ______ the medicine.",
+        options: ["of", "for", "with", "on"],
+        correct: 0,
+        explanation: "the effect of... 是固定搭配，表示'……的效果'。"
+                },
+                {
+        question: "It is difficult ______ this task alone.",
+        options: ["complete", "to complete", "completing", "completed"],
+        correct: 1,
+        explanation: "It is + adj. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "This is the most challenging job ______ I have ever done.",
+        options: ["which", "that", "what", "who"],
+        correct: 1,
+        explanation: "定语从句，先行词被最高级修饰时，关系代词用 that。"
+                },
+                {
+        question: "She was so moved ______ she cried.",
+        options: ["that", "so", "because", "why"],
+        correct: 0,
+        explanation: "so...that... 引导结果状语从句，表示'如此……以至于……'。"
+                },
+                {
+        question: "I am not certain ______ he will agree with us.",
+        options: ["that", "if", "what", "which"],
+        correct: 1,
+        explanation: "宾语从句，表示'是否'，用 if 引导。"
+                },
+                {
+        question: "We are interested in ______ new things.",
+        options: ["learn", "learning", "learned", "learns"],
+        correct: 1,
+        explanation: "be interested in doing 是固定搭配，表示'对做某事感兴趣'。"
+                },
+                {
+        question: "The problem is too complex for the students ______.",
+        options: ["solve", "to solve", "solving", "solved"],
+        correct: 1,
+        explanation: "too...to... 结构，表示'太……而不能……'，后接动词原形。"
+                },
+                {
+        question: "This is the hospital ______ I was born.",
+        options: ["which", "that", "where", "what"],
+        correct: 2,
+        explanation: "定语从句，where 在从句中作地点状语，相当于 in which。"
+                },
+                {
+        question: "I will start reading after I ______ my homework.",
+        options: ["finish", "will finish", "finished", "am finishing"],
+        correct: 0,
+        explanation: "after 引导的时间状语从句，主句用将来时，从句用一般现在时。"
+                },
+                {
+        question: "She is used to ______ in a noisy place.",
+        options: ["study", "studying", "studied", "studies"],
+        correct: 1,
+        explanation: "be used to doing 表示'习惯于做某事'，to 是介词。"
+                },
+                {
+        question: "The teacher told us that all work and no play ______ Jack a dull boy.",
+        options: ["makes", "made", "has made", "is making"],
+        correct: 0,
+        explanation: "宾语从句中，表示谚语用一般现在时。"
+                },
+                {
+        question: "It is necessary for us ______ from our experiences.",
+        options: ["learn", "to learn", "learning", "learned"],
+        correct: 1,
+        explanation: "It is + adj. + for sb. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "The woman ______ son is a famous scientist is our teacher.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 son。"
+                }
+            ],
+
+<!-- Day 21 题目 -->
+            day21: [
+                {
+        question: "The government will ______ the tax policy next year.",
+        options: ["adjust", "adopt", "adapt", "advise"],
+        correct: 0,
+        explanation: "adjust 意为'调整'，符合句意。"
+                },
+                {
+        question: "He is expected ______ the company.",
+        options: ["lead", "to lead", "leading", "led"],
+        correct: 1,
+        explanation: "be expected to do 表示'被期望做某事'，后接不定式。"
+                },
+                {
+        question: "The teacher explained the purpose ______ the activity.",
+        options: ["of", "for", "with", "on"],
+        correct: 0,
+        explanation: "the purpose of... 是固定搭配，表示'……的目的'。"
+                },
+                {
+        question: "It is important ______ the instructions carefully.",
+        options: ["read", "to read", "reading", "read"],
+        correct: 1,
+        explanation: "It is + adj. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "This is the most amazing story ______ I have ever heard.",
+        options: ["which", "that", "what", "who"],
+        correct: 1,
+        explanation: "定语从句，先行词被最高级修饰时，关系代词用 that。"
+                },
+                {
+        question: "She was so shocked ______ she couldn't speak.",
+        options: ["that", "so", "because", "why"],
+        correct: 0,
+        explanation: "so...that... 引导结果状语从句，表示'如此……以至于……'。"
+                },
+                {
+        question: "I am not sure ______ he will come on time.",
+        options: ["that", "if", "what", "which"],
+        correct: 1,
+        explanation: "宾语从句，表示'是否'，用 if 引导。"
+                },
+                {
+        question: "We are proud of ______ the first prize.",
+        options: ["win", "winning", "won", "wins"],
+        correct: 1,
+        explanation: "be proud of doing 是固定搭配，表示'为做某事而自豪'。"
+                },
+                {
+        question: "The task is too difficult for the children ______.",
+        options: ["finish", "to finish", "finishing", "finished"],
+        correct: 1,
+        explanation: "too...to... 结构，表示'太……而不能……'，后接动词原形。"
+                },
+                {
+        question: "This is the city ______ I was born and grew up.",
+        options: ["which", "that", "where", "what"],
+        correct: 2,
+        explanation: "定语从句，where 在从句中作地点状语，相当于 in which。"
+                },
+                {
+        question: "I will leave as soon as the meeting ______.",
+        options: ["ends", "will end", "ended", "is ending"],
+        correct: 0,
+        explanation: "as soon as 引导的时间状语从句，主句用将来时，从句用一般现在时。"
+                },
+                {
+        question: "He is used to ______ in a multicultural environment.",
+        options: ["work", "working", "worked", "works"],
+        correct: 1,
+        explanation: "be used to doing 表示'习惯于做某事'，to 是介词。"
+                },
+                {
+        question: "The teacher told us that where there is smoke, there ______ fire.",
+        options: ["is", "was", "has been", "is being"],
+        correct: 0,
+        explanation: "宾语从句中，表示谚语用一般现在时。"
+                },
+                {
+        question: "It is necessary for us ______ our environment.",
+        options: ["protect", "to protect", "protecting", "protected"],
+        correct: 1,
+        explanation: "It is + adj. + for sb. + to do sth. 是不定式作主语。"
+                },
+                {
+        question: "The man ______ wife is a doctor is very successful.",
+        options: ["who", "whom", "whose", "which"],
+        correct: 2,
+        explanation: "定语从句，whose 表示'谁的'，修饰 wife。"
+                }
+            ]
+        };
+
+        // 应用状态
+        let currentDay = 'day1';
         let currentCardIndex = 0;
-        // 用户选择的答案
-        let userAnswers = new Array(quizQuestions.length).fill(null);
+        let streakCount = parseInt(localStorage.getItem('streakCount')) || 0;
+        let isDarkMode = localStorage.getItem('darkMode') === 'true';
 
         // DOM元素
+        const daySelector = document.getElementById('daySelector');
+        const tabs = document.querySelectorAll('.tab');
+        const contentSections = document.querySelectorAll('.content-section');
         const wordCard = document.getElementById('wordCard');
         const wordFront = document.getElementById('wordFront');
         const wordMeaning = document.getElementById('wordMeaning');
         const wordExample = document.getElementById('wordExample');
-        const currentCardSpan = document.getElementById('currentCard');
-        const totalCardsSpan = document.getElementById('totalCards');
+        const currentCardElement = document.getElementById('currentCard');
+        const totalCardsElement = document.getElementById('totalCards');
         const prevBtn = document.getElementById('prevBtn');
         const nextBtn = document.getElementById('nextBtn');
         const randomBtn = document.getElementById('randomBtn');
-        const modeToggle = document.getElementById('modeToggle');
-        const tabs = document.querySelectorAll('.tab');
-        const contentSections = document.querySelectorAll('.content-section');
         const quizContainer = document.getElementById('quizContainer');
         const quizResult = document.getElementById('quizResult');
         const finalScore = document.getElementById('finalScore');
         const suggestion = document.getElementById('suggestion');
-        const restartQuizBtn = document.getElementById('restartQuiz');
+        const restartQuiz = document.getElementById('restartQuiz');
+        const modeToggle = document.getElementById('modeToggle');
+        const streakCountElement = document.getElementById('streakCount');
 
-        // 初始化
-        function init() {
-            // 设置总卡片数
-            totalCardsSpan.textContent = words.length;
+        // 初始化应用
+        function initApp() {
+            updateStreakDisplay();
+            setupDaySelector();
+            setupTabs();
+            setupModeToggle();
+            loadDay(currentDay);
+            updateCardDisplay();
+            setupQuiz();
             
-            // 显示第一张卡片
-            showCard(currentCardIndex);
+            // 设置卡片点击事件
+            wordCard.addEventListener('click', flipCard);
             
-            // 生成测试题
-            generateQuiz();
-            
-            // 添加事件监听器
-            addEventListeners();
+            // 设置按钮事件
+            prevBtn.addEventListener('click', showPrevCard);
+            nextBtn.addEventListener('click', showNextCard);
+            randomBtn.addEventListener('click', showRandomCard);
+            restartQuiz.addEventListener('click', restartQuizTest);
         }
 
-        // 显示卡片
-        function showCard(index) {
-            const word = words[index];
-            wordFront.textContent = word.word;
-            wordMeaning.textContent = word.meaning;
-            wordExample.textContent = word.example;
-            currentCardSpan.textContent = index + 1;
-            
-            // 确保卡片正面朝上
-            wordCard.classList.remove('flipped');
+        // 更新连续打卡天数显示
+        function updateStreakDisplay() {
+            streakCountElement.textContent = streakCount;
         }
 
-        // 添加事件监听器
-        function addEventListeners() {
-            // 卡片点击翻转
-            wordCard.addEventListener('click', () => {
-                wordCard.classList.toggle('flipped');
+        // 设置日期选择器
+        function setupDaySelector() {
+            for (let i = 1; i <= 21; i++) {
+                const dayBtn = document.createElement('button');
+                dayBtn.className = 'day-btn';
+                if (i === 1) dayBtn.classList.add('active');
+                dayBtn.textContent = `Day ${i}`;
+                dayBtn.dataset.day = `day${i}`;
+                dayBtn.addEventListener('click', () => {
+                    document.querySelector('.day-btn.active').classList.remove('active');
+                    dayBtn.classList.add('active');
+                    currentDay = dayBtn.dataset.day;
+                    currentCardIndex = 0;
+                    loadDay(currentDay);
+                    updateCardDisplay();
+                    setupQuiz();
+                });
+                daySelector.appendChild(dayBtn);
+            }
+        }
+
+        // 设置选项卡
+        function setupTabs() {
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelector('.tab.active').classList.remove('active');
+                    tab.classList.add('active');
+                    
+                    document.querySelector('.content-section.active').classList.remove('active');
+                    document.getElementById(tab.dataset.tab).classList.add('active');
+                });
             });
+        }
+
+        // 设置夜间模式切换
+        function setupModeToggle() {
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+                modeToggle.innerHTML = '<span>☀️</span> 日间模式';
+            }
             
-            // 上一个按钮
-            prevBtn.addEventListener('click', () => {
-                currentCardIndex = (currentCardIndex - 1 + words.length) % words.length;
-                showCard(currentCardIndex);
-            });
-            
-            // 下一个按钮
-            nextBtn.addEventListener('click', () => {
-                currentCardIndex = (currentCardIndex + 1) % words.length;
-                showCard(currentCardIndex);
-            });
-            
-            // 随机按钮
-            randomBtn.addEventListener('click', () => {
-                const randomIndex = Math.floor(Math.random() * words.length);
-                currentCardIndex = randomIndex;
-                showCard(currentCardIndex);
-            });
-            
-            // 夜间模式切换
             modeToggle.addEventListener('click', () => {
+                isDarkMode = !isDarkMode;
                 document.body.classList.toggle('dark-mode');
-                const icon = modeToggle.querySelector('span');
-                if (document.body.classList.contains('dark-mode')) {
-                    icon.textContent = '☀️';
+                localStorage.setItem('darkMode', isDarkMode);
+                
+                if (isDarkMode) {
                     modeToggle.innerHTML = '<span>☀️</span> 日间模式';
                 } else {
-                    icon.textContent = '🌙';
                     modeToggle.innerHTML = '<span>🌙</span> 夜间模式';
                 }
             });
-            
-            // 标签切换
-            tabs.forEach(tab => {
-                tab.addEventListener('click', () => {
-                    const tabName = tab.getAttribute('data-tab');
-                    
-                    // 更新活动标签
-                    tabs.forEach(t => t.classList.remove('active'));
-                    tab.classList.add('active');
-                    
-                    // 显示对应内容
-                    contentSections.forEach(section => {
-                        section.classList.remove('active');
-                        if (section.id === tabName) {
-                            section.classList.add('active');
-                        }
-                    });
-                });
-            });
-            
-            // 重新测试按钮
-            restartQuizBtn.addEventListener('click', () => {
-                userAnswers.fill(null);
-                generateQuiz();
-                quizResult.classList.add('hidden');
-                document.querySelectorAll('.explanation').forEach(exp => {
-                    exp.style.display = 'none';
-                });
-                document.querySelectorAll('.option').forEach(option => {
-                    option.classList.remove('selected');
-                });
-            });
         }
 
-        // 生成测试题
-        function generateQuiz() {
-            quizContainer.innerHTML = '';
+        // 加载指定日期的单词
+        function loadDay(day) {
+            totalCardsElement.textContent = wordsData[day].length;
+        }
+
+        // 更新卡片显示
+        function updateCardDisplay() {
+            const wordData = wordsData[currentDay][currentCardIndex];
+            wordFront.textContent = wordData.word;
+            wordMeaning.textContent = wordData.meaning;
+            wordExample.textContent = wordData.example;
+            currentCardElement.textContent = currentCardIndex + 1;
             
-            quizQuestions.forEach((question, index) => {
+            // 确保卡片显示正面
+            wordCard.classList.remove('flipped');
+        }
+
+        // 翻转卡片
+        function flipCard() {
+            wordCard.classList.toggle('flipped');
+        }
+
+        // 显示上一个卡片
+        function showPrevCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                updateCardDisplay();
+            }
+        }
+
+        // 显示下一个卡片
+        function showNextCard() {
+            if (currentCardIndex < wordsData[currentDay].length - 1) {
+                currentCardIndex++;
+                updateCardDisplay();
+            }
+        }
+
+        // 显示随机卡片
+        function showRandomCard() {
+            const randomIndex = Math.floor(Math.random() * wordsData[currentDay].length);
+            currentCardIndex = randomIndex;
+            updateCardDisplay();
+        }
+
+        // 设置测试题
+        function setupQuiz() {
+            quizContainer.innerHTML = '';
+            quizResult.classList.add('hidden');
+            
+            const questions = quizData[currentDay];
+            
+            questions.forEach((questionData, index) => {
                 const quizCard = document.createElement('div');
                 quizCard.className = 'quiz-card';
+                quizCard.dataset.index = index;
                 
-                const questionElem = document.createElement('div');
-                questionElem.className = 'question';
-                questionElem.textContent = `${index + 1}. ${question.question}`;
-                quizCard.appendChild(questionElem);
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question';
+                questionElement.textContent = `${index + 1}. ${questionData.question}`;
+                quizCard.appendChild(questionElement);
                 
                 const optionsContainer = document.createElement('div');
                 optionsContainer.className = 'options';
                 
-                question.options.forEach((option, optionIndex) => {
-                    const optionElem = document.createElement('div');
-                    optionElem.className = 'option';
-                    optionElem.textContent = option;
-                    optionElem.dataset.index = optionIndex;
-                    
-                    optionElem.addEventListener('click', () => {
-                        // 移除其他选项的选中状态
-                        optionsContainer.querySelectorAll('.option').forEach(opt => {
-                            opt.classList.remove('selected');
-                        });
-                        
-                        // 选中当前选项
-                        optionElem.classList.add('selected');
-                        
-                        // 保存用户答案
-                        userAnswers[index] = optionIndex;
-                    });
-                    
-                    optionsContainer.appendChild(optionElem);
+                questionData.options.forEach((option, optionIndex) => {
+                    const optionElement = document.createElement('div');
+                    optionElement.className = 'option';
+                    optionElement.textContent = option;
+                    optionElement.dataset.option = optionIndex;
+                    optionElement.addEventListener('click', () => selectOption(quizCard, optionElement, optionIndex));
+                    optionsContainer.appendChild(optionElement);
                 });
                 
                 quizCard.appendChild(optionsContainer);
                 
-                const checkBtn = document.createElement('button');
-                checkBtn.className = 'check-btn';
-                checkBtn.textContent = '查看答案';
-                checkBtn.addEventListener('click', () => {
-                    const explanation = quizCard.querySelector('.explanation');
-                    explanation.style.display = 'block';
-                });
-                quizCard.appendChild(checkBtn);
+                const checkButton = document.createElement('button');
+                checkButton.className = 'check-btn';
+                checkButton.textContent = '检查答案';
+                checkButton.addEventListener('click', () => checkAnswer(quizCard, questionData.correct, questionData.explanation));
+                quizCard.appendChild(checkButton);
                 
-                const explanation = document.createElement('div');
-                explanation.className = 'explanation';
-                explanation.innerHTML = `
-                    <h4>解析</h4>
-                    <p>${question.explanation}</p>
-                `;
-                quizCard.appendChild(explanation);
+                const explanationElement = document.createElement('div');
+                explanationElement.className = 'explanation';
+                explanationElement.innerHTML = `<h4>解析:</h4><p>${questionData.explanation}</p>`;
+                quizCard.appendChild(explanationElement);
                 
                 quizContainer.appendChild(quizCard);
             });
-            
-            // 添加提交按钮
-            const submitBtn = document.createElement('button');
-            submitBtn.className = 'btn';
-            submitBtn.textContent = '提交答案';
-            submitBtn.style.display = 'block';
-            submitBtn.style.margin = '30px auto';
-            submitBtn.addEventListener('click', showQuizResult);
-            quizContainer.appendChild(submitBtn);
         }
 
-        // 显示测试结果
-        function showQuizResult() {
-            // 计算得分
-            let score = 0;
-            quizQuestions.forEach((question, index) => {
-                if (userAnswers[index] === question.correct) {
-                    score++;
+        // 选择选项
+        function selectOption(quizCard, optionElement, optionIndex) {
+            // 移除同一问题中其他选项的选中状态
+            const options = quizCard.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // 添加当前选项的选中状态
+            optionElement.classList.add('selected');
+            
+            // 存储选择的答案
+            quizCard.dataset.selected = optionIndex;
+        }
+
+        // 检查答案
+        function checkAnswer(quizCard, correctIndex, explanation) {
+            const selectedIndex = quizCard.dataset.selected;
+            const options = quizCard.querySelectorAll('.option');
+            const explanationElement = quizCard.querySelector('.explanation');
+            
+            if (selectedIndex === undefined) {
+                alert('请先选择一个答案！');
+                return;
+            }
+            
+            // 显示正确答案
+            options[correctIndex].style.backgroundColor = 'rgba(46, 204, 113, 0.3)';
+            options[correctIndex].style.borderColor = '#2ecc71';
+            
+            // 如果选错了，标记错误答案
+            if (parseInt(selectedIndex) !== correctIndex) {
+                options[selectedIndex].style.backgroundColor = 'rgba(231, 76, 60, 0.3)';
+                options[selectedIndex].style.borderColor = '#e74c3c';
+            }
+            
+            // 显示解析
+            explanationElement.style.display = 'block';
+            
+            // 禁用所有选项
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+            });
+            
+            // 禁用检查按钮
+            quizCard.querySelector('.check-btn').disabled = true;
+            
+            // 标记已回答
+            quizCard.dataset.answered = 'true';
+            
+            // 检查是否所有问题都已回答
+            checkAllAnswered();
+        }
+
+        // 检查是否所有问题都已回答
+        function checkAllAnswered() {
+            const allQuizCards = document.querySelectorAll('.quiz-card');
+            const allAnswered = Array.from(allQuizCards).every(card => card.dataset.answered === 'true');
+            
+            if (allAnswered) {
+                calculateScore();
+            }
+        }
+
+        // 计算分数
+        function calculateScore() {
+            const questions = quizData[currentDay];
+            let correctCount = 0;
+            
+            document.querySelectorAll('.quiz-card').forEach(card => {
+                const index = parseInt(card.dataset.index);
+                const selectedIndex = parseInt(card.dataset.selected);
+                
+                if (selectedIndex === questions[index].correct) {
+                    correctCount++;
                 }
             });
             
-            // 显示得分
-            finalScore.textContent = `${score}/${quizQuestions.length}`;
+            const score = `${correctCount}/${questions.length}`;
+            finalScore.textContent = score;
             
             // 提供学习建议
-            let suggestionText = '';
-            if (score >= 13) {
-                suggestionText = '太棒了！你对这些单词掌握得很好。继续保持，可以尝试学习更高级的词汇和语法。';
-            } else if (score >= 10) {
-                suggestionText = '做得不错！你对大部分单词有较好的理解。建议复习错题，加强对不熟悉单词的记忆。';
-            } else if (score >= 7) {
-                suggestionText = '基本掌握了部分单词，但还需要更多练习。建议每天花15-20分钟复习这些单词和例句。';
+            let scorePercentage = (correctCount / questions.length) * 100;
+            if (scorePercentage >= 90) {
+                suggestion.textContent = '太棒了！你对这些单词掌握得很好，继续保持！';
+            } else if (scorePercentage >= 70) {
+                suggestion.textContent = '做得不错！建议再复习一下错题，巩固记忆。';
+            } else if (scorePercentage >= 50) {
+                suggestion.textContent = '需要加强学习，建议多花时间复习这些单词。';
             } else {
-                suggestionText = '需要加强单词记忆。建议从基础单词开始，每天学习5-10个新单词，并结合例句理解用法。';
+                suggestion.textContent = '需要重点学习这些单词，建议重新学习并多做练习。';
             }
             
-            suggestion.textContent = suggestionText;
-            
-            // 显示结果
+            // 显示测试结果
             quizResult.classList.remove('hidden');
+            
+            // 更新连续打卡天数
+            updateStreak();
+        }
+
+        // 更新连续打卡天数
+        function updateStreak() {
+            const today = new Date().toDateString();
+            const lastStudyDate = localStorage.getItem('lastStudyDate');
+            
+            if (lastStudyDate !== today) {
+                streakCount++;
+                localStorage.setItem('streakCount', streakCount);
+                localStorage.setItem('lastStudyDate', today);
+                updateStreakDisplay();
+            }
+        }
+
+        // 重新开始测试
+        function restartQuizTest() {
+            setupQuiz();
         }
 
         // 初始化应用
-        init();
+        initApp();
     </script>
 </body>
 </html>
